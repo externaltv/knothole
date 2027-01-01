@@ -1,6 +1,6 @@
-// Small scenarios used while tuning the ranking. They are NOT the ones the results are reported on: see heldout/.
-import { Random } from '../samples/random.js';
-import { stamp, ferryLog, examples } from '../samples/ferry.js';
+// Small scenarios used while tuning the ranking. They are NOT the ones the results are reported on: see ../heldout/.
+import { Random } from '../../samples/random.js';
+import { stamp, ferryLog, examples } from '../../samples/ferry.js';
 
 class Log {
   constructor(seed, { format = (t, level, part, text) => `${stamp(t)} ${level} ${part}: ${text}`, pace = 80, start = Date.UTC(2030, 1, 3, 9) } = {}) {

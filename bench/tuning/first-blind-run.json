@@ -1,0 +1,1626 @@
+{
+ "summary": [
+  {
+   "method": "Knothole, two logs",
+   "first": 3,
+   "top5": 35,
+   "top10": 49,
+   "anywhere": 63,
+   "of": 72,
+   "typicalLength": 17
+  },
+  {
+   "method": "Knothole, bad log only",
+   "first": 3,
+   "top5": 17,
+   "top10": 25,
+   "anywhere": 25,
+   "of": 72,
+   "typicalLength": 5
+  },
+  {
+   "method": "Diff with numbers hidden",
+   "first": 14,
+   "top5": 39,
+   "top10": 39,
+   "anywhere": 48,
+   "of": 72,
+   "typicalLength": 25
+  },
+  {
+   "method": "Search for error words",
+   "first": 6,
+   "top5": 6,
+   "top10": 12,
+   "anywhere": 12,
+   "of": 72,
+   "typicalLength": 10
+  }
+ ],
+ "results": [
+  {
+   "name": "nginx-upstream-read-timeout",
+   "type": "value",
+   "seed": 1,
+   "lines": 9581,
+   "pair": {
+    "rank": 33,
+    "shown": 38
+   },
+   "alone": {
+    "rank": 7,
+    "shown": 19
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 13
+   },
+   "grep": {
+    "rank": 7,
+    "shown": 15
+   }
+  },
+  {
+   "name": "nginx-upstream-read-timeout",
+   "type": "value",
+   "seed": 2,
+   "lines": 8669,
+   "pair": {
+    "rank": 33,
+    "shown": 39
+   },
+   "alone": {
+    "rank": 6,
+    "shown": 19
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 13
+   },
+   "grep": {
+    "rank": 7,
+    "shown": 15
+   }
+  },
+  {
+   "name": "nginx-upstream-read-timeout",
+   "type": "value",
+   "seed": 3,
+   "lines": 9115,
+   "pair": {
+    "rank": 31,
+    "shown": 38
+   },
+   "alone": {
+    "rank": 5,
+    "shown": 21
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 13
+   },
+   "grep": {
+    "rank": 7,
+    "shown": 15
+   }
+  },
+  {
+   "name": "apache-mpm-worker-cap",
+   "type": "new",
+   "seed": 1,
+   "lines": 9429,
+   "pair": {
+    "rank": 5,
+    "shown": 14
+   },
+   "alone": {
+    "rank": 3,
+    "shown": 12
+   },
+   "diff": {
+    "rank": 22,
+    "shown": 55
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 11
+   }
+  },
+  {
+   "name": "apache-mpm-worker-cap",
+   "type": "new",
+   "seed": 2,
+   "lines": 8948,
+   "pair": {
+    "rank": 5,
+    "shown": 14
+   },
+   "alone": {
+    "rank": 3,
+    "shown": 11
+   },
+   "diff": {
+    "rank": 22,
+    "shown": 55
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 11
+   }
+  },
+  {
+   "name": "apache-mpm-worker-cap",
+   "type": "new",
+   "seed": 3,
+   "lines": 8958,
+   "pair": {
+    "rank": 4,
+    "shown": 14
+   },
+   "alone": {
+    "rank": 3,
+    "shown": 12
+   },
+   "diff": {
+    "rank": 22,
+    "shown": 55
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 11
+   }
+  },
+  {
+   "name": "syslog-conntrack-table-sizing",
+   "type": "value",
+   "seed": 1,
+   "lines": 9727,
+   "pair": {
+    "rank": 13,
+    "shown": 21
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 4
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 8
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 2
+   }
+  },
+  {
+   "name": "syslog-conntrack-table-sizing",
+   "type": "value",
+   "seed": 2,
+   "lines": 9697,
+   "pair": {
+    "rank": 10,
+    "shown": 21
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 8
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 2
+   }
+  },
+  {
+   "name": "syslog-conntrack-table-sizing",
+   "type": "value",
+   "seed": 3,
+   "lines": 9691,
+   "pair": {
+    "rank": 12,
+    "shown": 21
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 4
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 8
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 2
+   }
+  },
+  {
+   "name": "firewall-nat-port-exhaustion",
+   "type": "count",
+   "seed": 1,
+   "lines": 5864,
+   "pair": {
+    "rank": 15,
+    "shown": 26
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 3
+   },
+   "diff": {
+    "rank": 17,
+    "shown": 211
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 3
+   }
+  },
+  {
+   "name": "firewall-nat-port-exhaustion",
+   "type": "count",
+   "seed": 2,
+   "lines": 5500,
+   "pair": {
+    "rank": 2,
+    "shown": 26
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 2
+   },
+   "diff": {
+    "rank": 18,
+    "shown": 196
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 3
+   }
+  },
+  {
+   "name": "firewall-nat-port-exhaustion",
+   "type": "count",
+   "seed": 3,
+   "lines": 5198,
+   "pair": {
+    "rank": 16,
+    "shown": 26
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 2
+   },
+   "diff": {
+    "rank": 18,
+    "shown": 209
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 3
+   }
+  },
+  {
+   "name": "mail-postfix-lmtp-tls-policy",
+   "type": "new",
+   "seed": 1,
+   "lines": 7221,
+   "pair": {
+    "rank": 22,
+    "shown": 22
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 4
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 17
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 10
+   }
+  },
+  {
+   "name": "mail-postfix-lmtp-tls-policy",
+   "type": "new",
+   "seed": 2,
+   "lines": 6975,
+   "pair": {
+    "rank": 22,
+    "shown": 22
+   },
+   "alone": {
+    "rank": 2,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 17
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 10
+   }
+  },
+  {
+   "name": "mail-postfix-lmtp-tls-policy",
+   "type": "new",
+   "seed": 3,
+   "lines": 7102,
+   "pair": {
+    "rank": 22,
+    "shown": 22
+   },
+   "alone": {
+    "rank": 2,
+    "shown": 5
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 17
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 10
+   }
+  },
+  {
+   "name": "bind-dnssec-trust-anchor-missing",
+   "type": "missing",
+   "seed": 1,
+   "lines": 5901,
+   "pair": {
+    "rank": 8,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 16
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 8799
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 10
+   }
+  },
+  {
+   "name": "bind-dnssec-trust-anchor-missing",
+   "type": "missing",
+   "seed": 2,
+   "lines": 6362,
+   "pair": {
+    "rank": 8,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 3
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 8428
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 10
+   }
+  },
+  {
+   "name": "bind-dnssec-trust-anchor-missing",
+   "type": "missing",
+   "seed": 3,
+   "lines": 5913,
+   "pair": {
+    "rank": 8,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 16
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 8067
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 10
+   }
+  },
+  {
+   "name": "spring-hikari-ledger-slowdown",
+   "type": "slow",
+   "seed": 1,
+   "lines": 8214,
+   "pair": {
+    "rank": 3,
+    "shown": 17
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 4
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 19
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 6
+   }
+  },
+  {
+   "name": "spring-hikari-ledger-slowdown",
+   "type": "slow",
+   "seed": 2,
+   "lines": 7295,
+   "pair": {
+    "rank": 5,
+    "shown": 29
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 4
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 19
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 6
+   }
+  },
+  {
+   "name": "spring-hikari-ledger-slowdown",
+   "type": "slow",
+   "seed": 3,
+   "lines": 8367,
+   "pair": {
+    "rank": 8,
+    "shown": 17
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 4
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 19
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 6
+   }
+  },
+  {
+   "name": "python-celery-serializer-mismatch",
+   "type": "value",
+   "seed": 1,
+   "lines": 5511,
+   "pair": {
+    "rank": 3,
+    "shown": 6
+   },
+   "alone": {
+    "rank": 6,
+    "shown": 8
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 15
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 3
+   }
+  },
+  {
+   "name": "python-celery-serializer-mismatch",
+   "type": "value",
+   "seed": 2,
+   "lines": 5808,
+   "pair": {
+    "rank": 3,
+    "shown": 6
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 4
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 15
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 3
+   }
+  },
+  {
+   "name": "python-celery-serializer-mismatch",
+   "type": "value",
+   "seed": 3,
+   "lines": 5896,
+   "pair": {
+    "rank": 3,
+    "shown": 6
+   },
+   "alone": {
+    "rank": 6,
+    "shown": 11
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 15
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 3
+   }
+  },
+  {
+   "name": "node-json-eventloop-regex",
+   "type": "slow",
+   "seed": 1,
+   "lines": 5237,
+   "pair": {
+    "rank": 10,
+    "shown": 20
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 12
+   },
+   "diff": {
+    "rank": 12,
+    "shown": 220
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 2
+   }
+  },
+  {
+   "name": "node-json-eventloop-regex",
+   "type": "slow",
+   "seed": 2,
+   "lines": 5315,
+   "pair": {
+    "rank": 11,
+    "shown": 20
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 12
+   },
+   "diff": {
+    "rank": 14,
+    "shown": 215
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 2
+   }
+  },
+  {
+   "name": "node-json-eventloop-regex",
+   "type": "slow",
+   "seed": 3,
+   "lines": 4842,
+   "pair": {
+    "rank": 9,
+    "shown": 20
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 18,
+    "shown": 224
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 2
+   }
+  },
+  {
+   "name": "go-logfmt-grpc-timeout",
+   "type": "value",
+   "seed": 1,
+   "lines": 4784,
+   "pair": {
+    "rank": 7,
+    "shown": 17
+   },
+   "alone": {
+    "rank": 6,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 4,
+    "shown": 1109
+   },
+   "grep": {
+    "rank": 1,
+    "shown": 131
+   }
+  },
+  {
+   "name": "go-logfmt-grpc-timeout",
+   "type": "value",
+   "seed": 2,
+   "lines": 4884,
+   "pair": {
+    "rank": 8,
+    "shown": 17
+   },
+   "alone": {
+    "rank": 7,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 4,
+    "shown": 1092
+   },
+   "grep": {
+    "rank": 1,
+    "shown": 125
+   }
+  },
+  {
+   "name": "go-logfmt-grpc-timeout",
+   "type": "value",
+   "seed": 3,
+   "lines": 5199,
+   "pair": {
+    "rank": 5,
+    "shown": 17
+   },
+   "alone": {
+    "rank": 6,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 4,
+    "shown": 1213
+   },
+   "grep": {
+    "rank": 1,
+    "shown": 142
+   }
+  },
+  {
+   "name": "k8s-kubelet-coredns-configmap",
+   "type": "new",
+   "seed": 1,
+   "lines": 7744,
+   "pair": {
+    "rank": 0,
+    "shown": 17
+   },
+   "alone": {
+    "rank": 2,
+    "shown": 7
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 25
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 18
+   }
+  },
+  {
+   "name": "k8s-kubelet-coredns-configmap",
+   "type": "new",
+   "seed": 2,
+   "lines": 7128,
+   "pair": {
+    "rank": 0,
+    "shown": 17
+   },
+   "alone": {
+    "rank": 2,
+    "shown": 7
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 25
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 18
+   }
+  },
+  {
+   "name": "k8s-kubelet-coredns-configmap",
+   "type": "new",
+   "seed": 3,
+   "lines": 7192,
+   "pair": {
+    "rank": 0,
+    "shown": 17
+   },
+   "alone": {
+    "rank": 2,
+    "shown": 7
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 25
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 18
+   }
+  },
+  {
+   "name": "systemd-boot-state-mount-missing",
+   "type": "missing",
+   "seed": 1,
+   "lines": 4009,
+   "pair": {
+    "rank": 20,
+    "shown": 21
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 2
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 17
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 3
+   }
+  },
+  {
+   "name": "systemd-boot-state-mount-missing",
+   "type": "missing",
+   "seed": 2,
+   "lines": 3703,
+   "pair": {
+    "rank": 20,
+    "shown": 21
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 2
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 16
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 3
+   }
+  },
+  {
+   "name": "systemd-boot-state-mount-missing",
+   "type": "missing",
+   "seed": 3,
+   "lines": 4138,
+   "pair": {
+    "rank": 20,
+    "shown": 21
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 3
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 16
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 3
+   }
+  },
+  {
+   "name": "postgres-wal-archive-stall",
+   "type": "new",
+   "seed": 1,
+   "lines": 8686,
+   "pair": {
+    "rank": 4,
+    "shown": 14
+   },
+   "alone": {
+    "rank": 5,
+    "shown": 8
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 60
+   },
+   "grep": {
+    "rank": 9,
+    "shown": 39
+   }
+  },
+  {
+   "name": "postgres-wal-archive-stall",
+   "type": "new",
+   "seed": 2,
+   "lines": 9238,
+   "pair": {
+    "rank": 4,
+    "shown": 14
+   },
+   "alone": {
+    "rank": 5,
+    "shown": 8
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 60
+   },
+   "grep": {
+    "rank": 9,
+    "shown": 39
+   }
+  },
+  {
+   "name": "postgres-wal-archive-stall",
+   "type": "new",
+   "seed": 3,
+   "lines": 8650,
+   "pair": {
+    "rank": 4,
+    "shown": 14
+   },
+   "alone": {
+    "rank": 6,
+    "shown": 8
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 60
+   },
+   "grep": {
+    "rank": 8,
+    "shown": 39
+   }
+  },
+  {
+   "name": "redis-aof-fsync-stall",
+   "type": "slow",
+   "seed": 1,
+   "lines": 5345,
+   "pair": {
+    "rank": 6,
+    "shown": 18
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 2
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 8
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 2
+   }
+  },
+  {
+   "name": "redis-aof-fsync-stall",
+   "type": "slow",
+   "seed": 2,
+   "lines": 4824,
+   "pair": {
+    "rank": 8,
+    "shown": 27
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 1
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 8
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 2
+   }
+  },
+  {
+   "name": "redis-aof-fsync-stall",
+   "type": "slow",
+   "seed": 3,
+   "lines": 4719,
+   "pair": {
+    "rank": 2,
+    "shown": 18
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 14
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 8
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 2
+   }
+  },
+  {
+   "name": "kafka-consumer-rebalance-storm",
+   "type": "count",
+   "seed": 1,
+   "lines": 8584,
+   "pair": {
+    "rank": 3,
+    "shown": 8
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 5
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 5
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 4
+   }
+  },
+  {
+   "name": "kafka-consumer-rebalance-storm",
+   "type": "count",
+   "seed": 2,
+   "lines": 8044,
+   "pair": {
+    "rank": 3,
+    "shown": 8
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 5
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 5
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 4
+   }
+  },
+  {
+   "name": "kafka-consumer-rebalance-storm",
+   "type": "count",
+   "seed": 3,
+   "lines": 8970,
+   "pair": {
+    "rank": 3,
+    "shown": 8
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 5
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 5
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 4
+   }
+  },
+  {
+   "name": "etl-batch-watermark-reset",
+   "type": "new",
+   "seed": 1,
+   "lines": 4329,
+   "pair": {
+    "rank": 3,
+    "shown": 12
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 2
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 147
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 6
+   }
+  },
+  {
+   "name": "etl-batch-watermark-reset",
+   "type": "new",
+   "seed": 2,
+   "lines": 4269,
+   "pair": {
+    "rank": 3,
+    "shown": 11
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 3
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 148
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 5
+   }
+  },
+  {
+   "name": "etl-batch-watermark-reset",
+   "type": "new",
+   "seed": 3,
+   "lines": 4122,
+   "pair": {
+    "rank": 3,
+    "shown": 12
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 3
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 151
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 4
+   }
+  },
+  {
+   "name": "ml-training-cosine-restart-lr",
+   "type": "new",
+   "seed": 1,
+   "lines": 3694,
+   "pair": {
+    "rank": 9,
+    "shown": 15
+   },
+   "alone": {
+    "rank": 5,
+    "shown": 5
+   },
+   "diff": {
+    "rank": 5,
+    "shown": 13
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 4
+   }
+  },
+  {
+   "name": "ml-training-cosine-restart-lr",
+   "type": "new",
+   "seed": 2,
+   "lines": 3512,
+   "pair": {
+    "rank": 9,
+    "shown": 15
+   },
+   "alone": {
+    "rank": 5,
+    "shown": 5
+   },
+   "diff": {
+    "rank": 5,
+    "shown": 13
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 4
+   }
+  },
+  {
+   "name": "ml-training-cosine-restart-lr",
+   "type": "new",
+   "seed": 3,
+   "lines": 3642,
+   "pair": {
+    "rank": 8,
+    "shown": 15
+   },
+   "alone": {
+    "rank": 5,
+    "shown": 5
+   },
+   "diff": {
+    "rank": 5,
+    "shown": 13
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 4
+   }
+  },
+  {
+   "name": "windows-service-cert-expired-crlf",
+   "type": "new",
+   "seed": 1,
+   "lines": 6047,
+   "pair": {
+    "rank": 1,
+    "shown": 11
+   },
+   "alone": {
+    "rank": 1,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 5,
+    "shown": 113
+   },
+   "grep": {
+    "rank": 1,
+    "shown": 25
+   }
+  },
+  {
+   "name": "windows-service-cert-expired-crlf",
+   "type": "new",
+   "seed": 2,
+   "lines": 6013,
+   "pair": {
+    "rank": 1,
+    "shown": 11
+   },
+   "alone": {
+    "rank": 1,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 84
+   },
+   "grep": {
+    "rank": 1,
+    "shown": 25
+   }
+  },
+  {
+   "name": "windows-service-cert-expired-crlf",
+   "type": "new",
+   "seed": 3,
+   "lines": 6159,
+   "pair": {
+    "rank": 1,
+    "shown": 11
+   },
+   "alone": {
+    "rank": 1,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 5,
+    "shown": 129
+   },
+   "grep": {
+    "rank": 1,
+    "shown": 33
+   }
+  },
+  {
+   "name": "ci-gha-native-cache-miss",
+   "type": "missing",
+   "seed": 1,
+   "lines": 4043,
+   "pair": {
+    "rank": 0,
+    "shown": 17
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 7
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 23
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 12
+   }
+  },
+  {
+   "name": "ci-gha-native-cache-miss",
+   "type": "missing",
+   "seed": 2,
+   "lines": 4305,
+   "pair": {
+    "rank": 0,
+    "shown": 17
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 7
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 20
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 14
+   }
+  },
+  {
+   "name": "ci-gha-native-cache-miss",
+   "type": "missing",
+   "seed": 3,
+   "lines": 4243,
+   "pair": {
+    "rank": 0,
+    "shown": 17
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 20
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 15
+   }
+  },
+  {
+   "name": "build-cmake-ninja-codegen-off",
+   "type": "new",
+   "seed": 1,
+   "lines": 5837,
+   "pair": {
+    "rank": 4,
+    "shown": 22
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 27
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 35
+   }
+  },
+  {
+   "name": "build-cmake-ninja-codegen-off",
+   "type": "new",
+   "seed": 2,
+   "lines": 5342,
+   "pair": {
+    "rank": 4,
+    "shown": 22
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 5
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 28
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 35
+   }
+  },
+  {
+   "name": "build-cmake-ninja-codegen-off",
+   "type": "new",
+   "seed": 3,
+   "lines": 5690,
+   "pair": {
+    "rank": 4,
+    "shown": 21
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 5
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 29
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 35
+   }
+  },
+  {
+   "name": "unity-client-texture-budget",
+   "type": "value",
+   "seed": 1,
+   "lines": 5108,
+   "pair": {
+    "rank": 3,
+    "shown": 11
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 2
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 44
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 31
+   }
+  },
+  {
+   "name": "unity-client-texture-budget",
+   "type": "value",
+   "seed": 2,
+   "lines": 5453,
+   "pair": {
+    "rank": 3,
+    "shown": 11
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 2
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 44
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 31
+   }
+  },
+  {
+   "name": "unity-client-texture-budget",
+   "type": "value",
+   "seed": 3,
+   "lines": 5206,
+   "pair": {
+    "rank": 3,
+    "shown": 11
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 2
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 44
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 31
+   }
+  },
+  {
+   "name": "minecraft-server-entity-loop",
+   "type": "count",
+   "seed": 1,
+   "lines": 5598,
+   "pair": {
+    "rank": 2,
+    "shown": 8
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 2
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 14
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 31
+   }
+  },
+  {
+   "name": "minecraft-server-entity-loop",
+   "type": "count",
+   "seed": 2,
+   "lines": 5156,
+   "pair": {
+    "rank": 2,
+    "shown": 8
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 2
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 14
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 31
+   }
+  },
+  {
+   "name": "minecraft-server-entity-loop",
+   "type": "count",
+   "seed": 3,
+   "lines": 5403,
+   "pair": {
+    "rank": 2,
+    "shown": 8
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 2
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 16
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 29
+   }
+  },
+  {
+   "name": "android-logcat-binder-window",
+   "type": "new",
+   "seed": 1,
+   "lines": 4830,
+   "pair": {
+    "rank": 0,
+    "shown": 18
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 4
+   },
+   "diff": {
+    "rank": 4,
+    "shown": 22
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 2
+   }
+  },
+  {
+   "name": "android-logcat-binder-window",
+   "type": "new",
+   "seed": 2,
+   "lines": 4943,
+   "pair": {
+    "rank": 0,
+    "shown": 18
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 4
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 10
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 2
+   }
+  },
+  {
+   "name": "android-logcat-binder-window",
+   "type": "new",
+   "seed": 3,
+   "lines": 4237,
+   "pair": {
+    "rank": 0,
+    "shown": 18
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 4
+   },
+   "diff": {
+    "rank": 4,
+    "shown": 22
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 2
+   }
+  },
+  {
+   "name": "desktop-app-sqlite-journal-delete",
+   "type": "new",
+   "seed": 1,
+   "lines": 4293,
+   "pair": {
+    "rank": 3,
+    "shown": 7
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 4
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 3104
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 623
+   }
+  },
+  {
+   "name": "desktop-app-sqlite-journal-delete",
+   "type": "new",
+   "seed": 2,
+   "lines": 4731,
+   "pair": {
+    "rank": 3,
+    "shown": 7
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 4
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 3484
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 649
+   }
+  },
+  {
+   "name": "desktop-app-sqlite-journal-delete",
+   "type": "new",
+   "seed": 3,
+   "lines": 4645,
+   "pair": {
+    "rank": 3,
+    "shown": 7
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 4
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 3522
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 646
+   }
+  }
+ ]
+}

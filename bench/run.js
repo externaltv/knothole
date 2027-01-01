@@ -1,11 +1,11 @@
 // node bench/run.js            the held-out scenarios, three seeds each
-// node bench/run.js --dev      the scenarios used for tuning
+// node bench/run.js --tuning   the scenarios used for tuning
 // node bench/run.js --save     also write bench/results.json
 import { writeFile } from 'node:fs/promises';
 import { score, summary, METHODS } from './score.js';
 
-const dev = process.argv.includes('--dev');
-const { scenarios } = await import(dev ? './dev.js' : './heldout/index.js');
+const sets = process.argv.includes('--tuning') ? ['./tuning/small.js', './tuning/systems/index.js'] : ['./heldout/index.js'];
+const scenarios = (await Promise.all(sets.map((s) => import(s)))).flatMap((m) => m.scenarios);
 const results = [];
 console.log(`Rank of the real cause (- = not listed)\n\n${'scenario'.padEnd(36)}${'type'.padEnd(9)}${Object.keys(METHODS).map((k) => k.padStart(12)).join('')}`);
 for (const s of scenarios) {
