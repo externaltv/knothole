@@ -8,12 +8,13 @@ import { Values } from './values.js';
 const ALIKE = 0.62;          // share of the fixed words that must agree
 const MANY = 5;              // different words in one place that prove it is a blank
 const CROWD = 400;           // patterns of one length before an early tidy-up
+export const ROWS = 8;       // patterns seen no more often than this are compared entry by entry
 const ANY_MASK = /<(?:num|id)>/g;
 const START = /<\w+>(?:,<\w+>)*/g;
 const MASKED = /<(?:num|id|ip|time|\*)>/;
 
 const isBlank = (token) => token.charCodeAt(0) === 60 ? MASKED.test(token) : token.includes('<') && MASKED.test(token);
-const PLAIN = /^[A-Za-z]{2,}[.,:;]?$/;
+const PLAIN = /^["'`([]?[A-Za-z]{2,}["'`)\].,:;]*$/;
 const identifier = (word) => /[\w][._/\\:@=-][\w]|[a-z][A-Z]|^["'`]|["'`]$|=/.test(word);
 
 class Side {
@@ -22,7 +23,7 @@ class Side {
     this.first = this.last = 0;           // line numbers
     this.firstEntry = this.lastEntry = 0; // positions among the entries
     this.sample = '';
-    this.multiline = false;
+    this.rows = [];                       // the values of the first few entries, one Map from slot to value each
   }
 }
 
@@ -106,6 +107,8 @@ export class Miner {
     }
     s.last = line;
     s.lastEntry = entry;
+    const row = s.count <= ROWS ? { line, words: raw.slice(), fields } : null;
+    if (row) s.rows.push(row);
     for (const i of pattern.positions) {
       const slot = pattern.slots.get(i);
       slot.at(side).add(slot.value(raw[i]), line);
@@ -234,6 +237,7 @@ export class Miner {
       if (!t.count || s.first < t.first) Object.assign(t, { first: s.first, firstEntry: s.firstEntry, sample: s.sample });
       if (s.last > t.last) Object.assign(t, { last: s.last, lastEntry: s.lastEntry });
       t.count += s.count;
+      t.rows = [...t.rows, ...s.rows].slice(0, ROWS);
     });
     target.trouble = Math.max(target.trouble, p.trouble);
     p.into = target;

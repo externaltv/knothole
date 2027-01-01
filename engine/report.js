@@ -2,6 +2,7 @@
 import { troubleIn } from './words.js';
 import { toNumber } from './mask.js';
 import { lowerBound } from './search.js';
+import { ROWS } from './miner.js';
 
 const MAX_FINDINGS = 60;
 const MIN_SCORE = 30;
@@ -86,7 +87,17 @@ export function patternText(pattern) {
 // ---- ranking
 
 // Numbers that only name something say nothing when they change.
-const NAMING = /(?:^|[._-])(?:id|ids|pid|ppid|tid|uid|gid|port|seq|sequence|thread|txid|xid|session|request|req|order|user|customer|job|build|run|task|trace|span|epoch|inode|fd|serial|nonce|hash|key|block|lsn|commit|revision|rev|ticket|account|index|idx|timestamp|ts|date|time_?stamp|address|addr|no|nr|number|client|conn|connection|worker|slot|seed)$|Id$|#$/i;
+const NAMING = /(?:^|[._-])(?:id|ids|pid|ppid|tid|uid|gid|port|seq|sequence|thread|txid|xid|session|request|req|order|user|customer|job|build|run|task|trace|span|epoch|inode|fd|serial|nonce|hash|key|block|lsn|commit|revision|rev|ticket|account|index|idx|timestamp|ts|date|time_?stamp|address|addr|no|nr|number|client|conn|connection|worker|slot|seed|process|name|host|hostname|node|pod|instance)$|Id$|#$/i;
+
+// Does this place hold a name, such as '[1234]', '7774#7774:' or 'web-04', rather than a quantity or a setting?
+function isName({ slot }, name) {
+  const { token } = slot;
+  return NAMING.test(name) || token.includes('[<num>]') || (/<\w+>.*<\w+>/.test(token) && !/[A-Za-z]/.test(token.replace(/<\w+>/g, '')))
+    || /[A-Za-z]{2,}[-_]?<num>/.test(token);
+}
+
+// 'web-03.internal' and 'web-04.internal': names that differ in their number only.
+const sameButNumber = (x, y) => /[A-Za-z]{2}/.test(x) && !/\d\.\d/.test(x) && !/^v?\d/.test(x) && !/=/.test(x) && x.replace(/\d+/g, '#') === y.replace(/\d+/g, '#');
 
 function label(p, { slot, i }) {
   if (slot.name) return slot.name;
@@ -171,7 +182,7 @@ function compare(patterns, a, b) {
     if (!sa.count) options.push(onlyInBad(p, a));
     else if (!sb.count) options.push(onlyInGood(p, a, ratio));
     else {
-      options.push(countChange(p, a, b, ratio));
+      options.push(countChange(p, a, b, ratio), rowChange(p, identity));
       for (const s of slotsOf(p)) if (!identity(s.slot)) options.push(valueChange(p, s), numberChange(p, s));
     }
     const best = options.filter(Boolean).sort((x, y) => y.score - x.score);
@@ -259,7 +270,7 @@ function valueChange(p, s) {
   const [va, vb] = s.slot.sides;
   if (!va?.counts || !vb?.counts || ['id', 'ip', 'time'].includes(s.slot.kind)) return null;
   const name = label(p, s);
-  if (NAMING.test(name)) return null;
+  if (isName(s, name)) return null;
   const fresh = [...vb.counts].filter(([v]) => !va.counts.has(v)).sort((x, y) => valueTrouble(y[0]) - valueTrouble(x[0]) || y[1].n - x[1].n);
   const lost = [...va.counts].filter(([v]) => !vb.counts.has(v)).sort((x, y) => y[1].n - x[1].n);
   const shared = vb.counts.size - fresh.length;
@@ -272,7 +283,7 @@ function valueChange(p, s) {
   if (!fresh.length) {
     const [value, { n, line }] = lost[0];
     const expected = (n * vb.n) / va.n;
-    if (!steady || expected < 0.6) return null;
+    if (!steady || expected < 0.6 || (!Number.isNaN(toNumber(String(value))) && va.counts.size > 4)) return null;
     return {
       kind: 'value', p, entry: -1, line: { a: line, b: 0 }, score: 30 + 2.2 * bits + Math.min(8, 2 * log2(1 + expected)) - 0.6 * valueTrouble(value),
       headline: `${name ? `A value for ${name}` : 'Same message, but one value'} never appears in the bad run`,
@@ -282,15 +293,15 @@ function valueChange(p, s) {
   }
   const [value, { n, line }] = fresh[0];
   const numeric = !Number.isNaN(toNumber(String(value)));
+  if (lost.length === 1 && sameButNumber(String(lost[0][0]), String(value))) return null;
   const usual = (lost.length === 1 && fresh.length === 1 ? lost : [...va.counts].sort((x, y) => y[1].n - x[1].n))[0];
   const before = va.counts.size <= 3 && lost.length !== 1 ? [...va.counts.keys()].map(quote).join(', ') : lost.length === 1 || va.counts.size === 1 ? quote(usual[0]) : `${va.counts.size} other values`;
   let score;
   if (va.n < 4) {
-    // Seen only a few times: words and versions that change are worth a look, numbers are judged by numberChange.
-    if (numeric || (va.counts.size > 1 && !shared) || s.slot.token.includes('[<num>]')) return null;
+    if (numeric || va.n <= ROWS) return null; // rowChange looks at these
     score = 35 + 2 * shared;
   } else {
-    if (bits < 2.5 || (numeric && !isStatus(value) && (va.counts.size > 4 || looksLikeId(va, vb) || s.slot.token.includes('[<num>]')))) return null;
+    if (bits < 2.5 || (numeric && !isStatus(value) && (va.counts.size > 4 || looksLikeId(va, vb)))) return null;
     score = 26 + Math.min(20, 2.2 * bits) + Math.min(6, 2 * Math.log10(n));
   }
   score += valueTrouble(value) + 0.3 * Math.max(0, severity(p));
@@ -303,6 +314,77 @@ function valueChange(p, s) {
   };
 }
 
+// Messages seen only a few times, such as settings printed at the start, are compared entry by entry: each entry of the
+// bad run is put next to the most similar one of the good run, and what differs between the two is the change.
+function rowChange(p, identity) {
+  const [sa, sb] = p.sides;
+  if (sa.count > ROWS || sb.count > ROWS) return null;
+  // An address is a setting only when the line gives it a name, as in 'upstream=10.0.0.1'.
+  const slots = slotsOf(p).filter((s) => !identity(s.slot) && !['id', 'time'].includes(s.slot.kind) && !isName(s, label(p, s)) && (s.slot.kind !== 'ip' || s.slot.name));
+  if (!slots.length) return null;
+  const names = slots.map((s) => label(p, s));
+  const values = (row) => slots.map((s) => String((s.i < 0 ? row.fields?.get(s.slot.name) : s.slot.value(row.words[s.i])) ?? ''));
+  const open = (rows) => rows.map((row) => ({ line: row.line, values: values(row) }));
+  let left = open(sa.rows), right = open(sb.rows);
+  right = right.filter((y) => {
+    const i = left.findIndex((x) => x.values.every((v, k) => v === y.values[k]));
+    if (i >= 0) left.splice(i, 1);
+    return i < 0;
+  });
+  let best = null;
+  const same = sa.count - left.length;
+  if (same && left.length + right.length === 1) {
+    // All the others are there in both runs, word for word.
+    const [row] = left.length ? left : right, others = (left.length ? sa : sb).rows.map(values);
+    const k = row.values.findIndex((v, i) => v && others.filter((o) => o[i] === v).length === 1 && Number.isNaN(toNumber(v)));
+    if (k < 0) return null;
+    const gone = left.length === 1;
+    return {
+      kind: 'value', p, line: gone ? { a: row.line, b: 0 } : { a: 0, b: row.line }, score: 38 + (gone ? 0 : valueTrouble(row.values[k]) - 2),
+      headline: gone ? 'One of these lines is missing from the bad run' : 'One more of these lines than in the good run', detail: quote(row.values[k]),
+      why: [`${gone ? 'The good run' : 'The bad run'} logs this for ${quote(row.values[k])}, the other run does not`, `The other ${same === 1 ? 'line is' : `${same} lines are`} the same in both runs`],
+    };
+  }
+  for (const y of right) {
+    const alike = (x) => x.values.filter((v, k) => v === y.values[k] && v).length;
+    const x = [...left].sort((u, v) => alike(v) - alike(u))[0];
+    if (!x || (!alike(x) && slots.length > 1 && right.length > 1)) continue;
+    y.values.forEach((value, k) => {
+      const old = x.values[k];
+      if (value === old || sameButNumber(old, value)) return;
+      const change = judge(old, value);
+      if (!change) return;
+      const score = change.score + valueTrouble(value) + 0.4 * Math.max(0, severity(p));
+      if (best && best.score >= score) return;
+      // With several alike lines, name the one that changed by the value that stayed the same.
+      const anchor = Math.max(sa.count, sb.count) > 1 ? y.values.find((v, j) => j !== k && v === x.values[j] && v && Number.isNaN(toNumber(v))) : undefined;
+      const name = names[k] && names[k] !== anchor ? names[k] : '';
+      best = {
+        kind: change.numeric ? 'shift' : 'value', p, line: { a: x.line, b: y.line }, score,
+        headline: change.numeric ? (change.up ? 'Same message, much higher number' : 'Same message, much lower number') : name ? `A new value for ${name}` : 'Same message, new value',
+        detail: `${[anchor && quote(anchor), name].filter(Boolean).join(' ')} ${quote(old)} → ${quote(value)}`.trim(),
+        why: [`The good run says ${quote(old)}, the bad run says ${quote(value)}`, severityReason(p)],
+      };
+    });
+  }
+  return best;
+}
+
+// How much does it mean that one value became another?
+function judge(old, value) {
+  const x = toNumber(old), y = toNumber(value);
+  if (Number.isNaN(x) || Number.isNaN(y)) {
+    if (!value || !old) return null;
+    const version = /^v?\d+(\.\d+)+/;
+    return { score: version.test(value) && version.test(old) ? 36 : 38 };
+  }
+  const doublings = Math.abs(log2((Math.abs(y) + 1e-3) / (Math.abs(x) + 1e-3)));
+  if (isStatus(value) && isStatus(old) && value[0] !== old[0]) return { score: 38, numeric: false };
+  if (/^\d+\.\d+\.\d/.test(value)) return { score: 36 };
+  if (doublings < 1 || (Math.abs(x) < 3 && Math.abs(y) < 3 && doublings < 4)) return null;
+  return { score: 31 + Math.min(20, 3.6 * doublings), numeric: true, up: y > x };
+}
+
 // Two large whole numbers of about the same size, each the only one in its run.
 function looksLikeId(a, b) {
   return a.counts.size <= 2 && b.counts.size <= 2 && a.min >= 100 && b.min >= 100 && Math.abs(a.logMean - b.logMean) < 1.4;
@@ -312,27 +394,18 @@ function numberChange(p, s) {
   const [va, vb] = s.slot.sides;
   if (!va?.numeric || !vb?.numeric || ['id', 'ip', 'time'].includes(s.slot.kind)) return null;
   const name = label(p, s);
-  if (NAMING.test(name) || s.slot.token.includes('[<num>]')) return null;
+  if (isName(s, name)) return null;
   const unit = unitOf(va) ?? unitOf(vb) ?? '';
   const show = (v) => (unit === 'time' ? duration(v) : unit === 'size' ? size(v) : number(v));
   const title = name ? `${name} ` : '';
   const line = { a: p.sides[A].first, b: p.sides[B].first };
   const shift = vb.logMean - va.logMean, doublings = Math.abs(shift) / Math.LN2;
-  if (va.numbers < 5 || vb.numbers < 5) {
-    const x = va.sum / va.numbers, y = vb.sum / vb.numbers;
-    const wobble = Math.max(va.logSpread, vb.logSpread);
-    if (doublings < 1.5 || Math.abs(shift) < 3 * wobble || (Math.abs(x) < 3 && Math.abs(y) < 3 && doublings < 4)) return null;
-    return {
-      kind: 'shift', p, entry: p.sides[B].firstEntry, line, score: 31 + Math.min(20, 3.6 * doublings) + 0.5 * Math.max(0, severity(p)),
-      headline: y > x ? 'Same message, much higher number' : 'Same message, much lower number',
-      detail: `${title}${show(x)} → ${show(y)}`, why: [`The good run says ${show(x)}, the bad run says ${show(y)}`],
-    };
-  }
+  if (va.numbers < 5 || vb.numbers < 5) return null; // rowChange looks at these
   const noise = Math.max(0.1, va.logSpread, 0.5 * vb.logSpread);
   if (doublings >= 0.8 && Math.abs(shift) > 0.8 * noise) {
     return {
       kind: 'shift', p, entry: p.sides[B].firstEntry, line: shift > 0 ? { a: line.a, b: vb.maxLine } : line,
-      score: 30 + Math.min(16, 5 * doublings) + Math.min(10, 2.5 * (Math.abs(shift) / noise)) + 0.5 * Math.max(0, severity(p)),
+      score: 30 + Math.min(22, 4.5 * doublings) + Math.min(10, 2.5 * (Math.abs(shift) / noise)) + 0.5 * Math.max(0, severity(p)),
       headline: shift > 0 ? 'Same message, much higher numbers' : 'Same message, much lower numbers',
       detail: `${title}about ${show(Math.exp(va.logMean))} → ${show(Math.exp(vb.logMean))}`,
       why: [`Typical value in the good run ${show(Math.exp(va.logMean))}, in the bad run ${show(Math.exp(vb.logMean))}`, `Highest: ${show(va.max)} and ${show(vb.max)}`],
@@ -379,7 +452,10 @@ const gapFinding = (gap, score, why) => ({
 // and so does an unusual line shortly before the trouble starts.
 function inOrder(found, patterns, a, b) {
   const place = a && placeInBad(patterns, a, b);
-  for (const f of found) f.entry = f.line.b ? lowerBound(b.starts, f.line.b) : place(f.line.a);
+  for (const f of found) {
+    if (f.line.b) f.entry = lowerBound(b.starts, f.line.b);
+    else ({ entry: f.entry, sure: f.sure } = place(f.line.a));
+  }
   const problems = found.filter((f) => f.p && f.entry >= 0 && !['gone', 'fewer'].includes(f.kind) && severity(f.p) >= 10)
     .sort((x, y) => x.entry - y.entry);
   // With a good run to compare with, the first new problem is the one. Without, early problems may be everyday ones,
@@ -389,20 +465,25 @@ function inOrder(found, patterns, a, b) {
     first.score += a ? 12 : 6;
     if (a) first.why.push('It is the first new sign of trouble in the bad run');
     const reach = Math.max(40, b.seq.length * 0.02);
-    const quiet = found.filter((f) => f !== first && !problems.includes(f) && f.entry <= first.entry).sort((x, y) => y.entry - x.entry);
+    // Everyday messages that stop or thin out as the trouble starts are a result of it.
+    const result = (f) => f.kind === 'fewer' || (f.kind === 'gone' && f.p.sides[A].count > 3);
+    const quiet = found.filter((f) => f !== first && !problems.includes(f) && !result(f) && f.entry <= first.entry).sort((x, y) => y.entry - x.entry);
     for (const f of found) {
       if (f === first) continue;
       const before = first.entry - f.entry;
-      if (before < 0) {
-        if (problems.includes(f) && a && f.kind === 'new') f.score -= 3;
+      if (result(f)) {
+        if (Math.abs(before) <= reach) f.score -= 8;
+      } else if (before < 0) {
+        if (problems.includes(f) && a && f.kind === 'new') f.score -= 7;
       } else if (before <= reach && !problems.includes(f)) {
         // Loud lines are easy to find. A quiet change right before them is what people miss.
         // The closest ones count most: while a program starts up, everything is close.
-        f.score += 4 + 22 * Math.exp((-4 * before) / reach - quiet.indexOf(f) / 2.5);
+        f.score += (4 + 22 * Math.exp((-4 * before) / reach - quiet.indexOf(f) / 2.5)) * (f.sure ?? 1);
         f.why.push(`It comes shortly before ${a ? 'the first new sign of trouble' : 'the most unusual problem'}`);
       } else if (a && !problems.includes(f)) f.score += 3;
     }
   }
+  if (a) echoes(found, b);
   const missing = found.filter((f) => f.kind === 'gone').sort((x, y) => x.p.sides[A].firstEntry - y.p.sides[A].firstEntry);
   if (missing.length > 1) missing[0].score += 4;
 }
@@ -417,10 +498,33 @@ function placeInBad(patterns, a, b) {
   steps.sort((x, y) => x[0] - y[0]);
   return (line) => {
     const entry = lowerBound(a.starts, line);
-    let at = null;
-    for (const s of steps) { if (s[0] >= entry) break; at = s; }
-    return at ? Math.min(b.seq.length, at[1] + 1) : Math.round((entry * b.seq.length) / a.seq.length);
+    let before = [0, 0], after = [a.seq.length, b.seq.length];
+    for (const s of steps) {
+      if (s[0] >= entry) { after = s; break; }
+      before = s;
+    }
+    const share = (entry - before[0]) / Math.max(1, after[0] - before[0]);
+    const near = Math.min(entry - before[0], Math.abs(after[0] - entry));
+    return { entry: Math.round(before[1] + share * Math.max(0, after[1] - before[1])), sure: Math.exp(-near / Math.max(40, a.seq.length * 0.02)) };
   };
+}
+
+// One event is often logged by several parts of a program. Findings that say the same thing again move down.
+function echoes(found, b) {
+  const reach = Math.max(40, b.seq.length * 0.02);
+  const sorted = [...found].sort((x, y) => y.score - x.score);
+  sorted.forEach((f, i) => {
+    for (const g of sorted.slice(0, i)) {
+      const sameChange = f.kind === 'value' && g.kind === 'value' && f.detail && f.detail === g.detail;
+      const n = f.p?.sides[B].count, m = g.p?.sides[B].count;
+      const together = f.kind === 'new' && g.kind === 'new' && n >= 5 && Math.abs(n - m) <= 0.03 * m && Math.abs(f.entry - g.entry) <= reach;
+      if (sameChange || together) {
+        f.score -= sameChange ? 16 : 10;
+        f.why.push(sameChange ? 'Another message shows the same change' : 'It comes together with another new message');
+        return;
+      }
+    }
+  });
 }
 
 // ---- one log
@@ -469,7 +573,7 @@ function oddValue(p, s) {
   const v = s.slot.sides[B];
   if (!v?.counts || v.n < 50 || v.counts.size < 2 || v.counts.size > 12 || ['id', 'ip', 'time'].includes(s.slot.kind)) return null;
   const name = label(p, s);
-  if (NAMING.test(name)) return null;
+  if (isName(s, name)) return null;
   const sorted = [...v.counts].sort((x, y) => y[1].n - x[1].n);
   const odd = sorted.filter(([value, c]) => c.n / v.n < (valueTrouble(value) ? 0.1 : 0.005))
     .map(([value, c]) => ({ value, ...c, score: 12 + 2.2 * log2(v.n / c.n) + 1.5 * valueTrouble(value) })).sort((x, y) => y.score - x.score)[0];
@@ -486,7 +590,7 @@ function oddNumber(p, s) {
   const v = s.slot.sides[B];
   if (!v?.numeric || v.numbers < 20 || v.max <= 0 || ['id', 'ip', 'time'].includes(s.slot.kind)) return null;
   const name = label(p, s);
-  if (NAMING.test(name)) return null;
+  if (isName(s, name)) return null;
   const far = (Math.log(v.max) - v.logMean) / Math.max(0.15, v.logSpread), doublings = log2(v.max) - v.logMean / Math.LN2;
   if (far < 6 || doublings < 3) return null;
   return {
