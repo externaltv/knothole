@@ -99,11 +99,19 @@ function isName({ slot }, name) {
 // 'web-03.internal' and 'web-04.internal': names that differ in their number only.
 const sameButNumber = (x, y) => /[A-Za-z]{2}/.test(x) && !/\d\.\d/.test(x) && !/^v?\d/.test(x) && !/=/.test(x) && x.replace(/\d+/g, '#') === y.replace(/\d+/g, '#');
 
+const SMALL_WORDS = new Set('in to for of at is was are after with by from the and or on than over took about only has have'.split(' '));
+
+// The unit when it is a word of its own, as in 'took 12 ms'.
+function unitAfter(p, { i }) {
+  const m = i < 0 ? null : /^(ns|us|µs|ms|msec|s|secs?|seconds?|min|minutes|[KMGT]i?B|bytes|%|percent)[).,;:\]]*$/.exec(p.tokens[i + 1] ?? '');
+  return m ? m[1] : '';
+}
+
 function label(p, { slot, i }) {
   if (slot.name) return slot.name;
   if (i > 0) {
     const before = p.tokens[i - 1].replace(/[:=([{,"']+$/g, '').replace(/^[([{"']+/, '');
-    if (/^[A-Za-z][\w.-]*$/.test(before) && before.length > 1) return before;
+    if (/^[A-Za-z][\w.-]*$/.test(before) && before.length > 1 && !SMALL_WORDS.has(before.toLowerCase())) return before;
   }
   return '';
 }
@@ -323,6 +331,7 @@ function rowChange(p, identity) {
   const slots = slotsOf(p).filter((s) => !identity(s.slot) && !['id', 'time'].includes(s.slot.kind) && !isName(s, label(p, s)) && (s.slot.kind !== 'ip' || s.slot.name));
   if (!slots.length) return null;
   const names = slots.map((s) => label(p, s));
+  const units = slots.map((s) => (unitAfter(p, s) ? ` ${unitAfter(p, s)}` : ''));
   const values = (row) => slots.map((s) => String((s.i < 0 ? row.fields?.get(s.slot.name) : s.slot.value(row.words[s.i])) ?? ''));
   const open = (rows) => rows.map((row) => ({ line: row.line, values: values(row) }));
   let left = open(sa.rows), right = open(sb.rows);
@@ -352,7 +361,7 @@ function rowChange(p, identity) {
     y.values.forEach((value, k) => {
       const old = x.values[k];
       if (value === old || sameButNumber(old, value)) return;
-      const change = judge(old, value);
+      const change = judge(old, value, units[k]);
       if (!change) return;
       const score = change.score + valueTrouble(value) + 0.4 * Math.max(0, severity(p));
       if (best && best.score >= score) return;
@@ -362,16 +371,18 @@ function rowChange(p, identity) {
       best = {
         kind: change.numeric ? 'shift' : 'value', p, line: { a: x.line, b: y.line }, score,
         headline: change.numeric ? (change.up ? 'Same message, much higher number' : 'Same message, much lower number') : name ? `A new value for ${name}` : 'Same message, new value',
-        detail: `${[anchor && quote(anchor), name].filter(Boolean).join(' ')} ${quote(old)} → ${quote(value)}`.trim(),
-        why: [`The good run says ${quote(old)}, the bad run says ${quote(value)}`, severityReason(p)],
+        detail: `${[anchor && quote(anchor), name].filter(Boolean).join(' ')} ${quote(old)} → ${quote(value)}${units[k]}`.trim(),
+        why: [`The good run says ${quote(old)}${units[k]}, the bad run says ${quote(value)}${units[k]}`, severityReason(p)],
       };
     });
   }
   return best;
 }
 
+const QUICK = /^[\d.]+(?:[nuµμm]?s|msec|millis|secs?|seconds)$/i;
+
 // How much does it mean that one value became another?
-function judge(old, value) {
+function judge(old, value, unit) {
   const x = toNumber(old), y = toNumber(value);
   if (Number.isNaN(x) || Number.isNaN(y)) {
     if (!value || !old) return null;
@@ -382,7 +393,9 @@ function judge(old, value) {
   if (isStatus(value) && isStatus(old) && value[0] !== old[0]) return { score: 38, numeric: false };
   if (/^\d+\.\d+\.\d/.test(value)) return { score: 36 };
   if (doublings < 1 || (Math.abs(x) < 3 && Math.abs(y) < 3 && doublings < 4)) return null;
-  return { score: 31 + Math.min(20, 3.6 * doublings), numeric: true, up: y > x };
+  // Something that got faster is rarely the problem.
+  const faster = y < x && QUICK.test(value + unit.trim());
+  return { score: 31 + Math.min(20, 3.6 * doublings) - (faster ? 8 : 0), numeric: true, up: y > x };
 }
 
 // Two large whole numbers of about the same size, each the only one in its run.
@@ -395,8 +408,8 @@ function numberChange(p, s) {
   if (!va?.numeric || !vb?.numeric || ['id', 'ip', 'time'].includes(s.slot.kind)) return null;
   const name = label(p, s);
   if (isName(s, name)) return null;
-  const unit = unitOf(va) ?? unitOf(vb) ?? '';
-  const show = (v) => (unit === 'time' ? duration(v) : unit === 'size' ? size(v) : number(v));
+  const unit = unitOf(va) ?? unitOf(vb) ?? '', after = unitAfter(p, s);
+  const show = (v) => (unit === 'time' ? duration(v) : unit === 'size' ? size(v) : `${number(v)}${after && ` ${after}`}`);
   const title = name ? `${name} ` : '';
   const line = { a: p.sides[A].first, b: p.sides[B].first };
   const shift = vb.logMean - va.logMean, doublings = Math.abs(shift) / Math.LN2;
@@ -593,10 +606,11 @@ function oddNumber(p, s) {
   if (isName(s, name)) return null;
   const far = (Math.log(v.max) - v.logMean) / Math.max(0.15, v.logSpread), doublings = log2(v.max) - v.logMean / Math.LN2;
   if (far < 6 || doublings < 3) return null;
+  const after = unitAfter(p, s) && ` ${unitAfter(p, s)}`;
   return {
     kind: 'shift', p, entry: p.sides[B].firstEntry, line: { a: 0, b: v.maxLine }, score: 26 + Math.min(14, 2 * doublings) + Math.min(8, far / 2),
-    headline: 'One number far above the rest', detail: `${name ? `${name} ` : ''}${number(v.max)}, usually about ${number(Math.exp(v.logMean))}`,
-    why: [`The highest of ${count(v.numbers)} values is ${number(v.max)}, a typical one is ${number(Math.exp(v.logMean))}`],
+    headline: 'One number far above the rest', detail: `${name ? `${name} ` : ''}${number(v.max)}${after}, usually about ${number(Math.exp(v.logMean))}${after}`,
+    why: [`The highest of ${count(v.numbers)} values is ${number(v.max)}${after}, a typical one is ${number(Math.exp(v.logMean))}${after}`],
   };
 }
 
@@ -604,7 +618,7 @@ function oddNumber(p, s) {
 
 function diverge(findings, byId, a, b) {
   // A weak difference early on (a version number, say) is not where things went wrong.
-  const top = findings.slice(0, 12).filter((f) => f.score > 0.6 * findings[0].score && f.p && ['new', 'gone', 'value', 'shift'].includes(f.kind));
+  const top = findings.slice(0, 12).filter((f) => f.score > 0.72 * findings[0].score && f.p && ['new', 'gone', 'value', 'shift'].includes(f.kind));
   if (!top.length) return null;
   // Lines both runs log, and only a few times, are the steps to line the runs up by.
   const isStep = (p) => p.sides[A].count && p.sides[B].count && p.sides[A].count <= 3 && p.sides[B].count <= 3;

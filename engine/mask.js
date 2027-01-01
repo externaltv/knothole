@@ -55,31 +55,86 @@ function collapse(masked) {
   return (key ? key[0] : '') + '<id>';
 }
 
-// One pass over the line: words are separated by spaces and tabs. Fills `raw` and `masked`, returns the count.
-export function words(line, raw, masked, max = 120) {
-  let n = 0, start = -1, digit = false;
-  const length = line.length;
-  for (let i = 0; i <= length; i++) {
-    const c = i < length ? line.charCodeAt(i) : 32;
-    if (c === 32 || c === 9) {
-      if (start < 0) continue;
-      if (n === max - 1 && i < length) { // the tail of an endless line counts as one word
-        raw[n] = line.slice(start);
-        masked[n++] = '<*>';
-        return n;
-      }
-      const word = line.slice(start, i);
-      raw[n] = word;
-      masked[n++] = digit ? maskWord(word) : word;
-      start = -1;
-      digit = false;
-    } else {
-      if (start < 0) start = i;
-      if (c >= 48 && c <= 57) digit = true;
-    }
+export const MAX_WORDS = 120;
+const NUM = '<num>', ID = '<id>', REST = '<*>';
+
+// Reads a line once, without creating any strings for the words that stay as they are. Afterwards `starts` and
+// `ends` say where the words are, and `hash` is the same for all lines that look the same once masked.
+export class Scanner {
+  constructor() {
+    this.starts = new Int32Array(MAX_WORDS);
+    this.ends = new Int32Array(MAX_WORDS);
+    this.count = 0;
+    this.hash = 0;
   }
-  return n;
+
+  scan(line) {
+    const { starts, ends } = this;
+    const length = line.length;
+    let n = 0, i = 0, h1 = 0x811c9dc5, h2 = 0x1b873593;
+    while (i < length) {
+      let c = line.charCodeAt(i);
+      if (c === 32 || c === 9) { i++; continue; }
+      const start = i, w1 = h1, w2 = h2;
+      let digit = false;
+      starts[n] = start;
+      if (n === MAX_WORDS - 1) {          // the tail of an endless line counts as one word
+        ends[n++] = length;
+        [h1, h2] = mix(h1, h2, REST);
+        break;
+      }
+      for (; i < length; i++) {
+        c = line.charCodeAt(i);
+        if (c === 32 || c === 9) break;
+        if (c >= 48 && c <= 57) { digit = true; }
+        h1 = Math.imul(h1 ^ c, 0x01000193);
+        h2 = Math.imul(h2 ^ c, 0x5bd1e995);
+        h2 ^= h2 >>> 13;
+      }
+      ends[n++] = i;
+      if (digit) [h1, h2] = mix(w1, w2, maskSlice(line, start, i));
+      h1 = Math.imul(h1 ^ 32, 0x01000193);
+      h2 = Math.imul(h2 ^ 32, 0x5bd1e995);
+      h2 ^= h2 >>> 13;
+    }
+    this.count = n;
+    this.hash = (h1 >>> 0) * 262144 + (h2 >>> 14); // 50 bits, so there is room for a level below 2^53
+  }
+
+  word(line, i) { return line.slice(this.starts[i], this.ends[i]); }
 }
+
+const mixed = [0, 0];
+function mix(h1, h2, text) {
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193);
+    h2 = Math.imul(h2 ^ c, 0x5bd1e995);
+    h2 ^= h2 >>> 13;
+  }
+  mixed[0] = h1;
+  mixed[1] = h2;
+  return mixed;
+}
+
+// maskWord for a part of a line, with a short cut for plain numbers and for IDs such as '4e4454e55017:'.
+function maskSlice(line, start, end) {
+  let changes = 0, letters = 0, previous = 0, i = start;
+  for (; i < end; i++) {
+    const c = line.charCodeAt(i);
+    const kind = c >= 48 && c <= 57 ? 1 : (c >= 97 && c <= 122) || (c >= 65 && c <= 90) ? 2 : 0;
+    if (!kind) break;
+    if (kind === 2) letters++;
+    if (kind !== previous) changes++;
+    previous = kind;
+  }
+  if (i > start && (i === end || (i === end - 1 && TAIL.has(line.charCodeAt(i))))) {
+    if (!letters) return i === end ? NUM : NUM + line[i];
+    if (changes > 3 && i - start > 6) return i === end ? ID : ID + line[i];
+  }
+  return maskWord(line.slice(start, end));
+}
+const TAIL = new Set([...':,;)]'].map((c) => c.charCodeAt(0)));
 
 const SCALE = {
   ns: 1e-6, us: 1e-3, 'µs': 1e-3, 'μs': 1e-3, ms: 1, msec: 1, millis: 1, s: 1000, sec: 1000, secs: 1000, seconds: 1000, m: 60_000, min: 60_000, h: 3_600_000,
@@ -95,9 +150,18 @@ export function toNumber(text) {
   return +m[1] * (SCALE[m[2].toLowerCase()] ?? 1);
 }
 
-const PII = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
+const SECRET = /((?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|credentials?|authorization|cookie)["']?\s*[=:]\s*["']?)(?:(?:bearer|basic)\s+)?[^\s"',;&]+/gi;
+const BEARER = /\b(bearer|basic) +[\w.+/=-]{8,}/gi;
+const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+const HOME = /([\\/](?:Users|home|Documents and Settings)[\\/])[^\\/\s"':]+/gi;
 
-// For sharing: the whole line with everything that could identify something replaced.
-export function redact(line) {
-  return line.replace(PII, '<email>').replace(/\S+/g, (w) => (/\d/.test(w) ? maskWord(w) : w));
+// For sharing: hides what could identify someone (IDs, addresses, e-mails, home folders, passwords) and keeps
+// times, amounts and durations, because they are often the clue.
+export function redact(text) {
+  return text.replace(SECRET, '$1<secret>').replace(BEARER, '$1 <secret>').replace(EMAIL, '<email>').replace(HOME, '$1<user>')
+    .replace(MASK, (run) => {
+      const masked = maskRun(run);
+      if (masked === '<id>' || masked === '<ip>') return masked;
+      return masked.includes('<num>') ? run.replace(/(?<![\d.])\d{5,}(?!\.?\d)/g, '<num>') : run;
+    });
 }

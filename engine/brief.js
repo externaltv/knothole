@@ -10,9 +10,8 @@ export async function makeBrief(detective, { findings, context = 3, mask = false
   const hide = (line) => (mask ? redact(line) : line);
   const cut = (line) => (line.length > LONGEST_LINE ? `${line.slice(0, LONGEST_LINE)}…` : line);
   const byId = new Map(report.patterns.map((p) => [p.id, p]));
-  const about = (s, side) => `${count(s.lines)} lines, ${count(s.patterns)} different messages`
-    + (s.start !== null && s.end > s.start ? `, covering ${duration(s.end - s.start)}` : '')
-    + (side ? '' : '');
+  const about = (s) => `${count(s.lines)} lines, ${count(s.patterns)} different messages`
+    + (s.start !== null && s.end > s.start ? `, covering ${duration(s.end - s.start)}` : '');
 
   const head = a
     ? ['# What changed between two runs', '', `- Good run: ${hide(a.name)} (${about(a)})`, `- Bad run: ${hide(b.name)} (${about(b)})`]

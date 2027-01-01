@@ -1,13 +1,16 @@
 // Groups lines into patterns. The idea comes from Drain (He et al., 2017): compare a line only with patterns of the
 // same length and start. Two changes: words that carry the outcome ("passed", "refused") never become a blank,
 // and a word becomes a blank on thin evidence only when many different words have been seen in its place.
-import { words } from './mask.js';
+import { MAX_WORDS, Scanner, maskWord } from './mask.js';
 import { isOutcome, levelOf, troubleIn } from './words.js';
 import { Values } from './values.js';
+
 
 const ALIKE = 0.62;          // share of the fixed words that must agree
 const MANY = 5;              // different words in one place that prove it is a blank
 const CROWD = 400;           // patterns of one length before an early tidy-up
+// Part of the key, so that the same text at two stated levels makes two patterns.
+const LEVEL_KEY = { fatal: 1, error: 2, warn: 3, info: 4, debug: 5 };
 export const ROWS = 8;       // patterns seen no more often than this are compared entry by entry
 const ANY_MASK = /<(?:num|id)>/g;
 const START = /<\w+>(?:,<\w+>)*/g;
@@ -79,21 +82,21 @@ export class Miner {
     this.patterns = [];
     this.buckets = new Map();   // level, length, first word -> patterns
     this.crowds = new Map();    // level, length -> number of patterns
-    this.seen = new Map();      // masked line -> pattern
-    this.raw = [];
-    this.masked = [];
+    this.seen = new Map();      // hash of a masked line -> pattern
+    this.scanner = new Scanner();
   }
 
   // Returns the pattern for one entry. `given` is the level when the log states it in a field of its own.
   add(side, text, { line, entry, fields = null, given = null, sample = text }) {
-    const { raw, masked } = this;
-    const n = words(text, raw, masked);
-    masked.length = raw.length = n;
-    const key = (given ?? '') + '\n' + masked.join(' ');
+    const { scanner } = this;
+    scanner.scan(text);
+    const key = scanner.hash * 8 + (given ? LEVEL_KEY[given] : 0);
     let pattern = this.seen.get(key);
     if (!pattern) {
+      const masked = [];
+      for (let i = 0; i < scanner.count; i++) masked.push(i === MAX_WORDS - 1 ? '<*>' : maskWord(scanner.word(text, i)));
       pattern = this.place(given ?? levelOf(text), masked);
-      if (this.seen.size > 100_000) this.seen.clear();
+      if (this.seen.size > 200_000) this.seen.clear();
       this.seen.set(key, pattern);
       pattern.trouble = Math.max(pattern.trouble, troubleIn(text));
     }
@@ -107,11 +110,10 @@ export class Miner {
     }
     s.last = line;
     s.lastEntry = entry;
-    const row = s.count <= ROWS ? { line, words: raw.slice(), fields } : null;
-    if (row) s.rows.push(row);
+    if (s.count <= ROWS) s.rows.push({ line, words: Array.from({ length: scanner.count }, (_, i) => scanner.word(text, i)), fields });
     for (const i of pattern.positions) {
       const slot = pattern.slots.get(i);
-      slot.at(side).add(slot.value(raw[i]), line);
+      slot.at(side).add(slot.value(scanner.word(text, i)), line);
     }
     if (fields) this.addFields(pattern, side, fields, line);
     return pattern;

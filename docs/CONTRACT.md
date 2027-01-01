@@ -36,7 +36,8 @@ await k.lines(side, first, count);     // [{ n, text }], n is the 1-based line n
 await k.hits(side, patternId, fromLine, limit);  // ascending line numbers (entry starts) >= fromLine
 await k.brief({ findings: [ids] | undefined, context: 3, mask: false, maxChars: 12000 });
                                        // string: a Markdown brief to paste into an assistant or a ticket
-                                       // mask: true replaces numbers, IDs, addresses with placeholders
+                                       // mask: true hides IDs, addresses, e-mails, home folders and passwords,
+                                       // and keeps times, amounts and durations
 ```
 
 Progress: `{ side: 'a'|'b', phase: 'making'|'reading'|'ranking', bytes, totalBytes, lines, patterns }`, about 10 times a second.
