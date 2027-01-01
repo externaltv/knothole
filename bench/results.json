@@ -1,0 +1,1626 @@
+{
+ "summary": [
+  {
+   "method": "Knothole, two logs",
+   "first": 21,
+   "top5": 53,
+   "top10": 69,
+   "anywhere": 69,
+   "of": 72,
+   "typicalLength": 12
+  },
+  {
+   "method": "Knothole, bad log only",
+   "first": 9,
+   "top5": 20,
+   "top10": 24,
+   "anywhere": 26,
+   "of": 72,
+   "typicalLength": 8
+  },
+  {
+   "method": "Diff with numbers hidden",
+   "first": 15,
+   "top5": 39,
+   "top10": 39,
+   "anywhere": 48,
+   "of": 72,
+   "typicalLength": 165
+  },
+  {
+   "method": "Search for error words",
+   "first": 6,
+   "top5": 16,
+   "top10": 18,
+   "anywhere": 18,
+   "of": 72,
+   "typicalLength": 14
+  }
+ ],
+ "results": [
+  {
+   "name": "haproxy-h2-goaway",
+   "type": "new",
+   "seed": 1,
+   "lines": 19999,
+   "pair": {
+    "rank": 2,
+    "shown": 14
+   },
+   "alone": {
+    "rank": 14,
+    "shown": 14
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 34
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 29
+   }
+  },
+  {
+   "name": "haproxy-h2-goaway",
+   "type": "new",
+   "seed": 2,
+   "lines": 19976,
+   "pair": {
+    "rank": 2,
+    "shown": 14
+   },
+   "alone": {
+    "rank": 14,
+    "shown": 14
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 34
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 29
+   }
+  },
+  {
+   "name": "haproxy-h2-goaway",
+   "type": "new",
+   "seed": 3,
+   "lines": 20454,
+   "pair": {
+    "rank": 2,
+    "shown": 14
+   },
+   "alone": {
+    "rank": 2,
+    "shown": 14
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 34
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 29
+   }
+  },
+  {
+   "name": "router-bgp-prefix-limit",
+   "type": "new",
+   "seed": 1,
+   "lines": 8591,
+   "pair": {
+    "rank": 1,
+    "shown": 14
+   },
+   "alone": {
+    "rank": 1,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 127,
+    "shown": 1034
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 5
+   }
+  },
+  {
+   "name": "router-bgp-prefix-limit",
+   "type": "new",
+   "seed": 2,
+   "lines": 7860,
+   "pair": {
+    "rank": 1,
+    "shown": 15
+   },
+   "alone": {
+    "rank": 1,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 159,
+    "shown": 1100
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 5
+   }
+  },
+  {
+   "name": "router-bgp-prefix-limit",
+   "type": "new",
+   "seed": 3,
+   "lines": 7776,
+   "pair": {
+    "rank": 1,
+    "shown": 14
+   },
+   "alone": {
+    "rank": 1,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 168,
+    "shown": 1099
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 5
+   }
+  },
+  {
+   "name": "oidc-jwks-kid-rotation",
+   "type": "missing",
+   "seed": 1,
+   "lines": 8592,
+   "pair": {
+    "rank": 2,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 13
+   },
+   "diff": {
+    "rank": 475,
+    "shown": 4990
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 148
+   }
+  },
+  {
+   "name": "oidc-jwks-kid-rotation",
+   "type": "missing",
+   "seed": 2,
+   "lines": 8468,
+   "pair": {
+    "rank": 2,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 12
+   },
+   "diff": {
+    "rank": 563,
+    "shown": 4983
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 149
+   }
+  },
+  {
+   "name": "oidc-jwks-kid-rotation",
+   "type": "missing",
+   "seed": 3,
+   "lines": 8168,
+   "pair": {
+    "rank": 3,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 12
+   },
+   "diff": {
+    "rank": 752,
+    "shown": 4973
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 153
+   }
+  },
+  {
+   "name": "sip-rtp-nat-keepalive",
+   "type": "value",
+   "seed": 1,
+   "lines": 5644,
+   "pair": {
+    "rank": 5,
+    "shown": 12
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 7
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 590
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 7
+   }
+  },
+  {
+   "name": "sip-rtp-nat-keepalive",
+   "type": "value",
+   "seed": 2,
+   "lines": 6057,
+   "pair": {
+    "rank": 5,
+    "shown": 13
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 9
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 637
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 6
+   }
+  },
+  {
+   "name": "sip-rtp-nat-keepalive",
+   "type": "value",
+   "seed": 3,
+   "lines": 6041,
+   "pair": {
+    "rank": 6,
+    "shown": 13
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 9
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 627
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 6
+   }
+  },
+  {
+   "name": "syslog-sysctl-map-count",
+   "type": "value",
+   "seed": 1,
+   "lines": 6401,
+   "pair": {
+    "rank": 7,
+    "shown": 11
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 8
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 988
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 223
+   }
+  },
+  {
+   "name": "syslog-sysctl-map-count",
+   "type": "value",
+   "seed": 2,
+   "lines": 5967,
+   "pair": {
+    "rank": 7,
+    "shown": 11
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 7
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 862
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 166
+   }
+  },
+  {
+   "name": "syslog-sysctl-map-count",
+   "type": "value",
+   "seed": 3,
+   "lines": 6155,
+   "pair": {
+    "rank": 8,
+    "shown": 11
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 7
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 888
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 198
+   }
+  },
+  {
+   "name": "k8s-kubelet-pids-limit",
+   "type": "new",
+   "seed": 1,
+   "lines": 9813,
+   "pair": {
+    "rank": 1,
+    "shown": 12
+   },
+   "alone": {
+    "rank": 1,
+    "shown": 11
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 13
+   },
+   "grep": {
+    "rank": 2,
+    "shown": 6
+   }
+  },
+  {
+   "name": "k8s-kubelet-pids-limit",
+   "type": "new",
+   "seed": 2,
+   "lines": 10131,
+   "pair": {
+    "rank": 1,
+    "shown": 12
+   },
+   "alone": {
+    "rank": 1,
+    "shown": 11
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 12
+   },
+   "grep": {
+    "rank": 2,
+    "shown": 6
+   }
+  },
+  {
+   "name": "k8s-kubelet-pids-limit",
+   "type": "new",
+   "seed": 3,
+   "lines": 9631,
+   "pair": {
+    "rank": 1,
+    "shown": 12
+   },
+   "alone": {
+    "rank": 1,
+    "shown": 11
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 11
+   },
+   "grep": {
+    "rank": 2,
+    "shown": 6
+   }
+  },
+  {
+   "name": "backup-quiesce-hook-skipped",
+   "type": "missing",
+   "seed": 1,
+   "lines": 4026,
+   "pair": {
+    "rank": 10,
+    "shown": 15
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 449
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 394
+   }
+  },
+  {
+   "name": "backup-quiesce-hook-skipped",
+   "type": "missing",
+   "seed": 2,
+   "lines": 4284,
+   "pair": {
+    "rank": 8,
+    "shown": 13
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 450
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 403
+   }
+  },
+  {
+   "name": "backup-quiesce-hook-skipped",
+   "type": "missing",
+   "seed": 3,
+   "lines": 3938,
+   "pair": {
+    "rank": 10,
+    "shown": 15
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 413
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 360
+   }
+  },
+  {
+   "name": "scada-modbus-coil-storm",
+   "type": "count",
+   "seed": 1,
+   "lines": 6083,
+   "pair": {
+    "rank": 6,
+    "shown": 11
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 87
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 6
+   }
+  },
+  {
+   "name": "scada-modbus-coil-storm",
+   "type": "count",
+   "seed": 2,
+   "lines": 6384,
+   "pair": {
+    "rank": 6,
+    "shown": 11
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 72
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 6
+   }
+  },
+  {
+   "name": "scada-modbus-coil-storm",
+   "type": "count",
+   "seed": 3,
+   "lines": 6120,
+   "pair": {
+    "rank": 6,
+    "shown": 11
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 80
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 6
+   }
+  },
+  {
+   "name": "mysql-innodb-purge-lag",
+   "type": "slow",
+   "seed": 1,
+   "lines": 5270,
+   "pair": {
+    "rank": 3,
+    "shown": 13
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 28
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 15
+   }
+  },
+  {
+   "name": "mysql-innodb-purge-lag",
+   "type": "slow",
+   "seed": 2,
+   "lines": 5373,
+   "pair": {
+    "rank": 3,
+    "shown": 13
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 24
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 16
+   }
+  },
+  {
+   "name": "mysql-innodb-purge-lag",
+   "type": "slow",
+   "seed": 3,
+   "lines": 5487,
+   "pair": {
+    "rank": 2,
+    "shown": 12
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 20
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 14
+   }
+  },
+  {
+   "name": "mongo-wiredtiger-ticket-drop",
+   "type": "value",
+   "seed": 1,
+   "lines": 6410,
+   "pair": {
+    "rank": 5,
+    "shown": 14
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 18
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 14
+   }
+  },
+  {
+   "name": "mongo-wiredtiger-ticket-drop",
+   "type": "value",
+   "seed": 2,
+   "lines": 6265,
+   "pair": {
+    "rank": 5,
+    "shown": 14
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 19
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 14
+   }
+  },
+  {
+   "name": "mongo-wiredtiger-ticket-drop",
+   "type": "value",
+   "seed": 3,
+   "lines": 6343,
+   "pair": {
+    "rank": 5,
+    "shown": 14
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 18
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 14
+   }
+  },
+  {
+   "name": "rabbitmq-disk-alarm-watermark",
+   "type": "new",
+   "seed": 1,
+   "lines": 16927,
+   "pair": {
+    "rank": 1,
+    "shown": 14
+   },
+   "alone": {
+    "rank": 4,
+    "shown": 11
+   },
+   "diff": {
+    "rank": 4,
+    "shown": 36
+   },
+   "grep": {
+    "rank": 6,
+    "shown": 22
+   }
+  },
+  {
+   "name": "rabbitmq-disk-alarm-watermark",
+   "type": "new",
+   "seed": 2,
+   "lines": 16149,
+   "pair": {
+    "rank": 1,
+    "shown": 14
+   },
+   "alone": {
+    "rank": 4,
+    "shown": 11
+   },
+   "diff": {
+    "rank": 5,
+    "shown": 39
+   },
+   "grep": {
+    "rank": 8,
+    "shown": 23
+   }
+  },
+  {
+   "name": "rabbitmq-disk-alarm-watermark",
+   "type": "new",
+   "seed": 3,
+   "lines": 16337,
+   "pair": {
+    "rank": 1,
+    "shown": 14
+   },
+   "alone": {
+    "rank": 4,
+    "shown": 11
+   },
+   "diff": {
+    "rank": 4,
+    "shown": 46
+   },
+   "grep": {
+    "rank": 5,
+    "shown": 28
+   }
+  },
+  {
+   "name": "opensearch-mapping-explosion",
+   "type": "new",
+   "seed": 1,
+   "lines": 6450,
+   "pair": {
+    "rank": 1,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 1,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 12
+   },
+   "grep": {
+    "rank": 4,
+    "shown": 9
+   }
+  },
+  {
+   "name": "opensearch-mapping-explosion",
+   "type": "new",
+   "seed": 2,
+   "lines": 6634,
+   "pair": {
+    "rank": 1,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 1,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 12
+   },
+   "grep": {
+    "rank": 4,
+    "shown": 9
+   }
+  },
+  {
+   "name": "opensearch-mapping-explosion",
+   "type": "new",
+   "seed": 3,
+   "lines": 6920,
+   "pair": {
+    "rank": 1,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 1,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 2,
+    "shown": 12
+   },
+   "grep": {
+    "rank": 4,
+    "shown": 9
+   }
+  },
+  {
+   "name": "java-jaxb-classloader-leak",
+   "type": "slow",
+   "seed": 1,
+   "lines": 9977,
+   "pair": {
+    "rank": 3,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 8
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 165
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 9
+   }
+  },
+  {
+   "name": "java-jaxb-classloader-leak",
+   "type": "slow",
+   "seed": 2,
+   "lines": 9687,
+   "pair": {
+    "rank": 2,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 8
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 185
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 9
+   }
+  },
+  {
+   "name": "java-jaxb-classloader-leak",
+   "type": "slow",
+   "seed": 3,
+   "lines": 10094,
+   "pair": {
+    "rank": 3,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 8
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 177
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 9
+   }
+  },
+  {
+   "name": "python-ssl-bundle-missing",
+   "type": "new",
+   "seed": 1,
+   "lines": 7765,
+   "pair": {
+    "rank": 1,
+    "shown": 12
+   },
+   "alone": {
+    "rank": 2,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 28
+   },
+   "grep": {
+    "rank": 1,
+    "shown": 21
+   }
+  },
+  {
+   "name": "python-ssl-bundle-missing",
+   "type": "new",
+   "seed": 2,
+   "lines": 8192,
+   "pair": {
+    "rank": 1,
+    "shown": 12
+   },
+   "alone": {
+    "rank": 2,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 28
+   },
+   "grep": {
+    "rank": 1,
+    "shown": 21
+   }
+  },
+  {
+   "name": "python-ssl-bundle-missing",
+   "type": "new",
+   "seed": 3,
+   "lines": 7795,
+   "pair": {
+    "rank": 1,
+    "shown": 12
+   },
+   "alone": {
+    "rank": 2,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 28
+   },
+   "grep": {
+    "rank": 1,
+    "shown": 21
+   }
+  },
+  {
+   "name": "dotnet-batch-rounding-mode",
+   "type": "value",
+   "seed": 1,
+   "lines": 5147,
+   "pair": {
+    "rank": 3,
+    "shown": 11
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 5
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 185
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 2
+   }
+  },
+  {
+   "name": "dotnet-batch-rounding-mode",
+   "type": "value",
+   "seed": 2,
+   "lines": 5187,
+   "pair": {
+    "rank": 3,
+    "shown": 11
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 5
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 174
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 2
+   }
+  },
+  {
+   "name": "dotnet-batch-rounding-mode",
+   "type": "value",
+   "seed": 3,
+   "lines": 5285,
+   "pair": {
+    "rank": 3,
+    "shown": 11
+   },
+   "alone": {
+    "rank": 4,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 168
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 2
+   }
+  },
+  {
+   "name": "datasci-shard-coverage-drop",
+   "type": "count",
+   "seed": 1,
+   "lines": 4585,
+   "pair": {
+    "rank": 0,
+    "shown": 9
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 293
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 11
+   }
+  },
+  {
+   "name": "datasci-shard-coverage-drop",
+   "type": "count",
+   "seed": 2,
+   "lines": 4821,
+   "pair": {
+    "rank": 0,
+    "shown": 9
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 6
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 300
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 11
+   }
+  },
+  {
+   "name": "datasci-shard-coverage-drop",
+   "type": "count",
+   "seed": 3,
+   "lines": 4465,
+   "pair": {
+    "rank": 0,
+    "shown": 9
+   },
+   "alone": {
+    "rank": 6,
+    "shown": 8
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 285
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 11
+   }
+  },
+  {
+   "name": "ci-runner-umask-perms",
+   "type": "new",
+   "seed": 1,
+   "lines": 4128,
+   "pair": {
+    "rank": 6,
+    "shown": 12
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 452
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 111
+   }
+  },
+  {
+   "name": "ci-runner-umask-perms",
+   "type": "new",
+   "seed": 2,
+   "lines": 4070,
+   "pair": {
+    "rank": 6,
+    "shown": 12
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 481
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 111
+   }
+  },
+  {
+   "name": "ci-runner-umask-perms",
+   "type": "new",
+   "seed": 3,
+   "lines": 4038,
+   "pair": {
+    "rank": 6,
+    "shown": 12
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 481
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 112
+   }
+  },
+  {
+   "name": "cargo-feature-flag-omitted",
+   "type": "missing",
+   "seed": 1,
+   "lines": 3945,
+   "pair": {
+    "rank": 3,
+    "shown": 20
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 9
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 1256
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 211
+   }
+  },
+  {
+   "name": "cargo-feature-flag-omitted",
+   "type": "missing",
+   "seed": 2,
+   "lines": 3843,
+   "pair": {
+    "rank": 3,
+    "shown": 21
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 9
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 1346
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 231
+   }
+  },
+  {
+   "name": "cargo-feature-flag-omitted",
+   "type": "missing",
+   "seed": 3,
+   "lines": 3761,
+   "pair": {
+    "rank": 3,
+    "shown": 20
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 10
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 1356
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 223
+   }
+  },
+  {
+   "name": "ndjson-feature-flag-stale",
+   "type": "missing",
+   "seed": 1,
+   "lines": 5959,
+   "pair": {
+    "rank": 5,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 7
+   },
+   "diff": {
+    "rank": 20,
+    "shown": 1072
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 9
+   }
+  },
+  {
+   "name": "ndjson-feature-flag-stale",
+   "type": "missing",
+   "seed": 2,
+   "lines": 5916,
+   "pair": {
+    "rank": 4,
+    "shown": 9
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 7
+   },
+   "diff": {
+    "rank": 24,
+    "shown": 1105
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 9
+   }
+  },
+  {
+   "name": "ndjson-feature-flag-stale",
+   "type": "missing",
+   "seed": 3,
+   "lines": 5899,
+   "pair": {
+    "rank": 4,
+    "shown": 9
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 7
+   },
+   "diff": {
+    "rank": 22,
+    "shown": 1132
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 9
+   }
+  },
+  {
+   "name": "logfmt-dns-resolver-slow",
+   "type": "slow",
+   "seed": 1,
+   "lines": 9647,
+   "pair": {
+    "rank": 3,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 8
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 17
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 21
+   }
+  },
+  {
+   "name": "logfmt-dns-resolver-slow",
+   "type": "slow",
+   "seed": 2,
+   "lines": 9981,
+   "pair": {
+    "rank": 3,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 7
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 19
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 22
+   }
+  },
+  {
+   "name": "logfmt-dns-resolver-slow",
+   "type": "slow",
+   "seed": 3,
+   "lines": 9360,
+   "pair": {
+    "rank": 3,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 8
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 18
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 21
+   }
+  },
+  {
+   "name": "gameclient-shader-pso-stall",
+   "type": "new",
+   "seed": 1,
+   "lines": 5286,
+   "pair": {
+    "rank": 1,
+    "shown": 19
+   },
+   "alone": {
+    "rank": 8,
+    "shown": 13
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 313
+   },
+   "grep": {
+    "rank": 1,
+    "shown": 304
+   }
+  },
+  {
+   "name": "gameclient-shader-pso-stall",
+   "type": "new",
+   "seed": 2,
+   "lines": 5231,
+   "pair": {
+    "rank": 1,
+    "shown": 18
+   },
+   "alone": {
+    "rank": 7,
+    "shown": 13
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 317
+   },
+   "grep": {
+    "rank": 1,
+    "shown": 312
+   }
+  },
+  {
+   "name": "gameclient-shader-pso-stall",
+   "type": "new",
+   "seed": 3,
+   "lines": 5273,
+   "pair": {
+    "rank": 1,
+    "shown": 20
+   },
+   "alone": {
+    "rank": 8,
+    "shown": 12
+   },
+   "diff": {
+    "rank": 1,
+    "shown": 323
+   },
+   "grep": {
+    "rank": 1,
+    "shown": 310
+   }
+  },
+  {
+   "name": "gameserver-navmesh-path-storm",
+   "type": "count",
+   "seed": 1,
+   "lines": 16277,
+   "pair": {
+    "rank": 4,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 8
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 14
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 10
+   }
+  },
+  {
+   "name": "gameserver-navmesh-path-storm",
+   "type": "count",
+   "seed": 2,
+   "lines": 17161,
+   "pair": {
+    "rank": 4,
+    "shown": 12
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 8
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 14
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 10
+   }
+  },
+  {
+   "name": "gameserver-navmesh-path-storm",
+   "type": "count",
+   "seed": 3,
+   "lines": 16738,
+   "pair": {
+    "rank": 4,
+    "shown": 10
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 8
+   },
+   "diff": {
+    "rank": 0,
+    "shown": 14
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 10
+   }
+  },
+  {
+   "name": "ios-app-keychain-accessibility",
+   "type": "new",
+   "seed": 1,
+   "lines": 4328,
+   "pair": {
+    "rank": 1,
+    "shown": 13
+   },
+   "alone": {
+    "rank": 2,
+    "shown": 5
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 15
+   },
+   "grep": {
+    "rank": 2,
+    "shown": 9
+   }
+  },
+  {
+   "name": "ios-app-keychain-accessibility",
+   "type": "new",
+   "seed": 2,
+   "lines": 4050,
+   "pair": {
+    "rank": 1,
+    "shown": 13
+   },
+   "alone": {
+    "rank": 2,
+    "shown": 5
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 15
+   },
+   "grep": {
+    "rank": 2,
+    "shown": 9
+   }
+  },
+  {
+   "name": "ios-app-keychain-accessibility",
+   "type": "new",
+   "seed": 3,
+   "lines": 4113,
+   "pair": {
+    "rank": 1,
+    "shown": 13
+   },
+   "alone": {
+    "rank": 2,
+    "shown": 5
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 15
+   },
+   "grep": {
+    "rank": 2,
+    "shown": 9
+   }
+  },
+  {
+   "name": "desktop-cad-swap-path-readonly",
+   "type": "value",
+   "seed": 1,
+   "lines": 4565,
+   "pair": {
+    "rank": 7,
+    "shown": 12
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 5
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 159
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 16
+   }
+  },
+  {
+   "name": "desktop-cad-swap-path-readonly",
+   "type": "value",
+   "seed": 2,
+   "lines": 4456,
+   "pair": {
+    "rank": 7,
+    "shown": 12
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 5
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 160
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 16
+   }
+  },
+  {
+   "name": "desktop-cad-swap-path-readonly",
+   "type": "value",
+   "seed": 3,
+   "lines": 4291,
+   "pair": {
+    "rank": 7,
+    "shown": 12
+   },
+   "alone": {
+    "rank": 0,
+    "shown": 7
+   },
+   "diff": {
+    "rank": 3,
+    "shown": 159
+   },
+   "grep": {
+    "rank": 0,
+    "shown": 16
+   }
+  }
+ ]
+}
