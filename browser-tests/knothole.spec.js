@@ -327,15 +327,17 @@ test.describe('Knothole browser suite', () => {
     await page.goto('./');
     await waitForReportReady(page);
     const before = await page.locator('#summary-text').textContent();
-    const text = Array.from({ length: 300_000 }, (_, i) => `INFO request ${i} took ${i % 90} ms`).join('\n');
-    await page.locator('#file-input-b').setInputFiles(makeBufferFile('first-try.log', text));
-    await page.locator('[data-example="big"]').click();
-    await page.locator('#cancel-load').click();
+    // All in one go, so that neither load can finish before the cancel, however fast the computer.
+    await page.evaluate(() => {
+      document.querySelector('[data-example="big"]').click();
+      document.querySelector('[data-example="single"]').click();
+      document.querySelector('#cancel-load').click();
+    });
     await expect(page.locator('#progress-panel')).toBeHidden();
     await expect(page.locator('#report-root')).not.toHaveClass(/is-dimmed/);
     await expect(page.locator('#summary-text')).toHaveText(before);
     await expect(page.locator('#example-banner-text')).toContainText('Good and bad run');
-    await expect(page.locator('#slot-b')).not.toContainText('first-try.log');
+    await expect(page.locator('#slot-b')).toContainText('tickets-tuesday.log');
   });
 
   test('the drop overlay goes away when a file lands on a slot', async ({ page }) => {
