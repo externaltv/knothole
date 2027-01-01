@@ -120,7 +120,7 @@ export class Detective {
         if (hasTime) stamped++;
         // A timestamp moves the text to the right, so one space after it is not an indent.
         const inner = hasTime && body.charCodeAt(0) === 32 ? body.slice(1) : body;
-        if (open && entry.take(inner, raw, hasTime, stamped > n * 0.5)) continue;
+        if (open && entry.take(inner, raw, hasTime, stamped > (seq.length + 1) * 0.5)) continue;
         start(body, raw, n, hasTime ? clock.time : NaN, null, null);
       }
       const now = performance.now();

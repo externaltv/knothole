@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { openAsBlob } from 'node:fs';
+import { createReadStream, openAsBlob, statSync } from 'node:fs';
 import { basename } from 'node:path';
 import { parseArgs } from 'node:util';
 import { Detective } from '../engine/detective.js';
@@ -21,7 +21,7 @@ const HELP = `Knothole finds the lines that matter in a log.
       --no-color       plain text
   -h, --help
 
-Files may be gzipped.`;
+Files may be gzipped or zipped.`;
 
 const options = {
   top: { type: 'string', short: 'n', default: '10' },
@@ -70,14 +70,19 @@ async function main() {
 const print = (text) => process.stdout.write(`${text}\n`);
 const nameOf = (file) => (file === '-' ? 'standard input' : basename(file));
 
+async function collect(stream) {
+  const parts = [];
+  for await (const part of stream) parts.push(part);
+  return new Blob(parts);
+}
+
 async function open(file) {
-  if (file === '-') {
-    const parts = [];
-    for await (const part of process.stdin) parts.push(part);
-    return new Blob(parts);
-  }
   try {
-    return await openAsBlob(file);
+    if (file === '-') return await collect(process.stdin);
+    const stat = statSync(file);
+    if (stat.isFile()) return await openAsBlob(file);
+    if (stat.isDirectory()) throw new Error();
+    return await collect(createReadStream(file));
   } catch {
     throw new UsageError(`Cannot read ${file}`);
   }

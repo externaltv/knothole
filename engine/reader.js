@@ -9,6 +9,7 @@ export async function openLog(blob) {
   let note = '';
   const magic = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
   if (magic[0] === 0x1f && magic[1] === 0x8b) ({ blob, note } = await gunzip(blob));
+  else if (magic[0] === 0x50 && magic[1] === 0x4b && magic[2] === 3) ({ blob, note } = await unzip(blob));
   const head = new Uint8Array(await blob.slice(0, 65536).arrayBuffer());
   return new LogFile(blob, detectEncoding(head), note);
 }
@@ -31,6 +32,48 @@ async function gunzip(blob) {
     note = 'The archive is damaged or has more than one part; everything before that point was read.';
   }
   return { blob: new Blob([...parts, ...pending]), note };
+}
+
+// For archives of logs, such as the ones GitHub Actions offers for download. All files are read as one log. GitHub packs
+// every job twice, whole and in steps, so when there are files at the top level, folders are left out.
+async function unzip(blob) {
+  const damaged = new Error('This .zip file is damaged or of a kind that is not supported.');
+  const tailStart = Math.max(0, blob.size - 65_557);
+  const tail = new DataView(await blob.slice(tailStart).arrayBuffer());
+  let end = tail.byteLength - 22;
+  while (end >= 0 && tail.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < 0) throw damaged;
+  const total = tail.getUint16(end + 10, true), size = tail.getUint32(end + 12, true), start = tail.getUint32(end + 16, true);
+  const list = new DataView(await blob.slice(start, start + size).arrayBuffer());
+  let files = [];
+  try {
+    for (let i = 0, at = 0; i < total; i++) {
+      if (list.getUint32(at, true) !== 0x02014b50) throw damaged;
+      const [nameLength, extra, comment] = [28, 30, 32].map((o) => list.getUint16(at + o, true));
+      const name = new TextDecoder().decode(new Uint8Array(list.buffer, at + 46, nameLength));
+      files.push({
+        name, encrypted: list.getUint16(at + 8, true) & 1, method: list.getUint16(at + 10, true),
+        packed: list.getUint32(at + 20, true), offset: list.getUint32(at + 42, true),
+      });
+      at += 46 + nameLength + extra + comment;
+    }
+  } catch { throw damaged; }
+  files = files.filter((f) => !f.name.endsWith('/') && f.packed);
+  const top = files.filter((f) => !f.name.includes('/'));
+  if (top.length) files = top;
+  if (!files.length) throw new Error('This .zip file is empty.');
+  if (files.some((f) => f.encrypted || (f.method !== 0 && f.method !== 8))) throw damaged;
+  files.sort((x, y) => x.name.localeCompare(y.name, 'en', { numeric: true }));
+  const parts = [];
+  for (const f of files) {
+    const head = new DataView(await blob.slice(f.offset, f.offset + 30).arrayBuffer());
+    const from = f.offset + 30 + head.getUint16(26, true) + head.getUint16(28, true);
+    const data = blob.slice(from, from + f.packed);
+    try {
+      parts.push(f.method ? await new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob() : data, '\n');
+    } catch { throw damaged; }
+  }
+  return { blob: new Blob(parts), note: files.length > 1 ? `The ${files.length} files in this archive were read as one log.` : '' };
 }
 
 function detectEncoding(head) {
