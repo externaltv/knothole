@@ -57,7 +57,7 @@ An earlier set gave a worse first result: 35 of 72, where the diff reached 39. T
 
 **Grouping lines into messages.** On the 16 hand-labelled samples of [LogHub](https://github.com/logpai/loghub), 86% of lines on average land in exactly the right group, with the same settings for every set. These samples were looked at while the rules were written, so new logs may do worse. It is weak on Linux and Windows system logs (about 69%) and fails on Proxifier (5%).
 
-**Speed.** A 184 MB log with 2.15 million lines takes about 5.5 seconds in Chromium and in Node, on a desktop Core i5-13400F. In Node it used under 300 MB of memory.
+**Speed.** A 184 MB log with 2.15 million lines takes 5 to 7 seconds in Chromium, Firefox and Node, on a desktop Core i5-13400F. In Node it used under 300 MB of memory.
 
 To repeat these: `npm run bench`, and `node bench/loghub.js`, which downloads the LogHub samples.
 
