@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Knothole - Find the line that matters in any log</title>
+  <meta name="description" content="Drop a large log to surface rare and suspicious lines, or compare a good run with a bad run. Everything runs locally in your browser.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to report</a>
+
+  <div id="drop-overlay" class="drop-overlay" hidden aria-hidden="true">
+    <div class="drop-overlay-frame">
+      <p class="drop-overlay-title">Drop log files anywhere</p>
+      <p class="drop-overlay-hint">Drop one file to investigate, or two files to compare a good run and a bad run.</p>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28">
+            <path d="M2 7.5 C9 7.5, 11 5.5, 16 5.5 C21 5.5, 23 7.5, 30 7.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+            <path d="M2 12 C8 12, 10 8.5, 16 8.5 C22 8.5, 24 12, 30 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+            <path d="M2 20 C8 20, 10 23.5, 16 23.5 C22 23.5, 24 20, 30 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+            <path d="M2 24.5 C9 24.5, 11 26.5, 16 26.5 C21 26.5, 23 24.5, 30 24.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+            <ellipse cx="16" cy="16" rx="6" ry="4.2" fill="none" stroke="var(--resin-mark)" stroke-width="2"/>
+            <ellipse cx="16" cy="16" rx="2.4" ry="1.7" fill="var(--resin-mark)"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-name">Knothole</h1>
+          <p class="brand-tagline">Find the rare lines that matter, or compare a working run with a broken one.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="privacy-note" title="All analysis runs in a local browser worker. Nothing is uploaded.">
+          <svg class="icon-inline" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M8 1.5 L13 3.5 V7.8 C13 11 10.9 13.5 8 14.5 C5.1 13.5 3 11 3 7.8 V3.5 Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M5.8 8.1 L7.3 9.6 L10.4 6.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Files stay on this computer
+        </span>
+
+        <button type="button" id="theme-toggle" class="btn btn-quiet" aria-pressed="false">
+          <span id="theme-toggle-label">Dark theme</span>
+        </button>
+
+        <a class="btn btn-quiet" href="https://github.com/externaltv/knothole" target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="input-band" aria-label="Log inputs">
+    <div class="shell">
+      <div class="slots-grid">
+        <div class="slot-card slot-bad" id="slot-b" data-side="b">
+          <div class="slot-head">
+            <span class="slot-dot slot-dot-bad" aria-hidden="true"></span>
+            <label class="slot-label" for="file-input-b">Log to investigate</label>
+            <button type="button" class="btn-icon-text slot-clear" id="clear-b" hidden aria-label="Clear log to investigate">Clear</button>
+          </div>
+          <div class="slot-body">
+            <input type="file" id="file-input-b" class="sr-only">
+            <button type="button" class="slot-pick" id="pick-b">
+              <span class="slot-file-name" id="slot-name-b">Choose or drop a log file</span>
+              <span class="slot-file-meta" id="slot-meta-b">Any text or .gz file</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="slot-swap-wrap">
+          <button type="button" id="swap-slots" class="btn btn-quiet swap-btn" title="Swap the two logs" aria-label="Swap good run and log to investigate" disabled>
+            <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true">
+              <path d="M3 6 H14.5 M11.5 3 L14.5 6 L11.5 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M15 12 H3.5 M6.5 9 L3.5 12 L6.5 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="swap-label">Swap</span>
+          </button>
+        </div>
+
+        <div class="slot-card slot-good" id="slot-a" data-side="a">
+          <div class="slot-head">
+            <span class="slot-dot slot-dot-good" aria-hidden="true"></span>
+            <label class="slot-label" for="file-input-a">A good run to compare with (optional)</label>
+            <button type="button" class="btn-icon-text slot-clear" id="clear-a" hidden aria-label="Clear good run">Clear</button>
+          </div>
+          <div class="slot-body">
+            <input type="file" id="file-input-a" class="sr-only">
+            <button type="button" class="slot-pick" id="pick-a">
+              <span class="slot-file-name" id="slot-name-a">Choose or drop a baseline log</span>
+              <span class="slot-file-meta" id="slot-meta-a">Optional working run</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="examples-bar">
+        <div class="examples-group">
+          <span class="examples-label">Try an example:</span>
+          <button type="button" class="btn btn-chip" data-example="pair">Good and bad run</button>
+          <button type="button" class="btn btn-chip" data-example="single">One log</button>
+          <button type="button" class="btn btn-chip" data-example="big">A 200 MB log</button>
+        </div>
+        <p class="paste-hint">Drop files anywhere on the page or paste log text directly.</p>
+      </div>
+    </div>
+  </section>
+
+  <main id="main-content" class="shell main-content" tabindex="-1">
+    <div class="status-stack">
+      <div id="live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+      <div id="error-banner" class="banner banner-error" role="alert" hidden>
+        <p id="error-message" class="banner-text"></p>
+        <button type="button" id="error-dismiss" class="btn btn-quiet btn-sm">Dismiss</button>
+      </div>
+
+      <div id="progress-panel" class="progress-panel" hidden>
+        <div class="progress-top">
+          <div class="progress-summary">
+            <strong id="progress-phase">Reading log</strong>
+            <span id="progress-detail" class="progress-detail"></span>
+          </div>
+          <button type="button" id="cancel-load" class="btn btn-quiet btn-sm">Cancel</button>
+        </div>
+        <div class="progress-track" role="progressbar" id="progress-bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Analysis progress">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="example-banner" class="banner banner-example" hidden>
+        <p id="example-banner-text" class="banner-text"></p>
+      </div>
+    </div>
+
+    <section id="empty-state" class="empty-state" hidden>
+      <h2 class="empty-title">No log loaded yet</h2>
+      <p id="empty-message" class="empty-message">Drop a log file above, paste log text, or pick one of the built-in examples to see how Knothole works.</p>
+    </section>
+
+    <div id="report-root" class="report-root" hidden>
+      <section class="summary-bar" aria-label="Report summary">
+        <div class="summary-copy">
+          <p class="summary-sentence">
+            <span id="summary-text"></span>
+            <span id="summary-timing" class="summary-timing"></span>
+          </p>
+          <div id="summary-meta" class="summary-meta"></div>
+        </div>
+        <div class="summary-actions">
+          <button type="button" id="open-brief" class="btn btn-primary">Copy brief</button>
+        </div>
+      </section>
+
+      <section class="plate-section" aria-labelledby="map-heading">
+        <div class="plate-header">
+          <div class="plate-title-group">
+            <h2 id="map-heading" class="section-heading">Log grain overview</h2>
+            <span id="map-subtitle" class="section-sub">Each horizontal streak is one message pattern across the file. Bright knots mark findings.</span>
+          </div>
+          <div class="map-legend" aria-label="Map legend">
+            <span class="legend-item"><span class="legend-swatch swatch-grain"></span>Steady pattern</span>
+            <span class="legend-item" id="legend-good" hidden><span class="legend-swatch swatch-good"></span>Good run only</span>
+            <span class="legend-item"><span class="legend-swatch swatch-knot"></span>Finding knot</span>
+            <span class="legend-item" id="legend-divergence" hidden><span class="legend-swatch swatch-div"></span>Part ways</span>
+          </div>
+        </div>
+
+        <div class="canvas-stage" id="map-stage">
+          <canvas id="overview-canvas" class="overview-canvas" tabindex="0" role="img" aria-describedby="map-sr-summary"></canvas>
+          <div id="map-tooltip" class="map-tooltip" hidden role="presentation"></div>
+        </div>
+
+        <div class="map-readout" id="map-readout">
+          <span id="map-readout-text">Hover or use arrow keys on the map to inspect a slice. Click or press Enter to open that line.</span>
+        </div>
+        <p id="map-sr-summary" class="sr-only"></p>
+      </section>
+
+      <section id="divergence-strip" class="divergence-strip" aria-labelledby="divergence-heading" hidden>
+        <div class="divergence-head">
+          <h2 id="divergence-heading" class="section-heading">Where they part ways</h2>
+        </div>
+        <div class="divergence-grid" id="divergence-grid"></div>
+      </section>
+
+      <section class="workbench" id="workbench" aria-label="Investigation workspace">
+        <div class="workbench-left">
+          <div class="tab-bar" role="tablist" aria-label="Log views">
+            <button type="button" role="tab" id="tab-findings" class="tab-btn" aria-selected="true" aria-controls="panel-findings">
+              Findings <span class="tab-count" id="tab-count-findings">0</span>
+            </button>
+            <button type="button" role="tab" id="tab-patterns" class="tab-btn" aria-selected="false" aria-controls="panel-patterns">
+              All patterns <span class="tab-count" id="tab-count-patterns">0</span>
+            </button>
+          </div>
+
+          <div id="panel-findings" class="tab-panel" role="tabpanel" aria-labelledby="tab-findings">
+            <div id="findings-empty" class="cheerful-empty" hidden>
+              <h3 class="cheerful-title">Nothing looks unusual here</h3>
+              <p id="findings-empty-text" class="cheerful-text"></p>
+              <button type="button" id="jump-to-patterns" class="btn btn-quiet btn-sm">Browse all patterns</button>
+            </div>
+            <ol id="findings-list" class="findings-list"></ol>
+          </div>
+
+          <div id="panel-patterns" class="tab-panel" role="tabpanel" aria-labelledby="tab-patterns" hidden>
+            <div class="pattern-controls">
+              <div class="control-field control-search">
+                <label class="sr-only" for="pattern-filter">Filter patterns</label>
+                <input type="search" id="pattern-filter" class="text-input" placeholder="Filter patterns by text">
+              </div>
+              <div class="control-row">
+                <div class="control-field">
+                  <label class="sr-only" for="pattern-level">Filter by level</label>
+                  <select id="pattern-level" class="select-input">
+                    <option value="all">All levels</option>
+                    <option value="fatal">Fatal</option>
+                    <option value="error">Error</option>
+                    <option value="warn">Warn</option>
+                    <option value="info">Info</option>
+                    <option value="debug">Debug</option>
+                    <option value="none">No level</option>
+                  </select>
+                </div>
+                <div class="control-field" id="pattern-presence-wrap" hidden>
+                  <label class="sr-only" for="pattern-presence">Filter by run</label>
+                  <select id="pattern-presence" class="select-input">
+                    <option value="all">Both or either run</option>
+                    <option value="bad">Only in bad run</option>
+                    <option value="good">Only in good run</option>
+                    <option value="both">In both runs</option>
+                  </select>
+                </div>
+                <div class="control-field">
+                  <label class="sr-only" for="pattern-sort">Sort patterns</label>
+                  <select id="pattern-sort" class="select-input">
+                    <option value="count">Most frequent</option>
+                    <option value="first">First line</option>
+                    <option value="level">Severity</option>
+                  </select>
+                </div>
+              </div>
+              <p id="pattern-match-count" class="pattern-match-count"></p>
+            </div>
+            <div id="patterns-viewport" class="patterns-viewport" tabindex="0" aria-label="All message patterns">
+              <div id="patterns-spacer" class="patterns-spacer">
+                <div id="patterns-rows" class="patterns-rows"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="workbench-right">
+          <section id="detail-panel" class="detail-panel" aria-labelledby="detail-heading">
+            <div class="detail-header">
+              <div class="detail-title-wrap">
+                <h2 id="detail-heading" class="section-heading">Finding details</h2>
+                <p id="detail-subtitle" class="detail-subtitle">Select a finding or pattern to inspect its values and occurrences.</p>
+              </div>
+              <button type="button" id="detail-brief-btn" class="btn btn-quiet btn-sm" hidden>Brief for this item</button>
+            </div>
+            <div id="detail-body" class="detail-body"></div>
+          </section>
+
+          <section id="log-panel" class="log-panel" aria-labelledby="log-heading">
+            <div class="log-header">
+              <div class="log-title-row">
+                <h2 id="log-heading" class="section-heading">Raw log</h2>
+                <div id="log-side-tabs" class="segmented" role="tablist" aria-label="Choose log side" hidden>
+                  <button type="button" role="tab" id="log-tab-b" class="seg-btn" aria-selected="true" data-side="b">Bad run</button>
+                  <button type="button" role="tab" id="log-tab-a" class="seg-btn" aria-selected="false" data-side="a">Good run</button>
+                </div>
+              </div>
+
+              <div class="log-toolbar">
+                <form id="goto-form" class="goto-form">
+                  <label class="sr-only" for="goto-line-input">Go to line number</label>
+                  <input type="number" id="goto-line-input" class="text-input goto-input" min="1" placeholder="Line #">
+                  <button type="submit" class="btn btn-quiet btn-sm">Go</button>
+                </form>
+                <button type="button" id="log-wrap-toggle" class="btn btn-quiet btn-sm" aria-pressed="false">Wrap</button>
+                <button type="button" id="log-expand-toggle" class="btn btn-quiet btn-sm" aria-pressed="false">Wide</button>
+              </div>
+            </div>
+
+            <div class="log-viewer-shell" id="log-viewer-shell">
+              <div class="log-viewport" id="log-viewport" tabindex="0" role="region" aria-label="Raw log lines">
+                <div class="log-lines-container" id="log-lines-container"></div>
+              </div>
+              <div class="log-scrollbar" id="log-scrollbar" aria-hidden="true">
+                <div class="log-scrollbar-spacer" id="log-scrollbar-spacer"></div>
+              </div>
+            </div>
+
+            <div class="log-footer">
+              <span id="log-status-range" class="log-status-text"></span>
+              <span id="log-status-file" class="log-status-text"></span>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="brief-dialog" class="brief-dialog" aria-labelledby="brief-dialog-title">
+    <div class="dialog-surface">
+      <div class="dialog-header">
+        <h2 id="brief-dialog-title" class="dialog-title">Copy a brief for an AI or a ticket</h2>
+        <button type="button" id="brief-close" class="btn btn-quiet btn-sm" aria-label="Close dialog">Close</button>
+      </div>
+
+      <div class="dialog-controls">
+        <fieldset class="dialog-fieldset">
+          <legend class="dialog-legend">Include</legend>
+          <label class="radio-label">
+            <input type="radio" name="brief-scope" value="all" checked>
+            <span>All top findings</span>
+          </label>
+          <label class="radio-label" id="brief-scope-one-label">
+            <input type="radio" name="brief-scope" value="one" id="brief-scope-one">
+            <span>Just the selected finding</span>
+          </label>
+        </fieldset>
+
+        <label class="check-label">
+          <input type="checkbox" id="brief-mask">
+          <span>Hide IDs and addresses</span>
+        </label>
+      </div>
+
+      <div class="dialog-preview-wrap">
+        <label class="sr-only" for="brief-preview">Markdown brief preview</label>
+        <textarea id="brief-preview" class="brief-preview" readonly rows="14"></textarea>
+      </div>
+
+      <div class="dialog-footer">
+        <div class="dialog-meta">
+          <span id="brief-char-count" class="brief-char-count">0 characters</span>
+          <span id="brief-feedback" class="brief-feedback" role="status" aria-live="polite"></span>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" id="brief-download" class="btn btn-quiet">Download .md</button>
+          <button type="button" id="brief-copy" class="btn btn-primary">Copy brief</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="ui/main.js"></script>
+</body>
+</html>

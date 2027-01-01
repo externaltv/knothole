@@ -72,6 +72,7 @@ const FORMATS = [
 for (const f of FORMATS) f.reach ??= REACH;
 
 const STARTS = /\d/;
+const CLOCK_TIME = /\d\d:\d\d:\d\d/;
 
 export class Clock {
   constructor() {
@@ -90,7 +91,8 @@ export class Clock {
     if (!STARTS.test(head)) return false;
     if (this.format && this.match(this.format, head, line)) return true;
     // Once a format has proved itself, a line without it is a line without a timestamp.
-    if (this.seen > 200) return false;
+    // Files that mix two formats are common enough to keep looking, but only at lines with a clock time in them.
+    if (this.seen > 200 && !CLOCK_TIME.test(head)) return false;
     for (const format of FORMATS) {
       if (format !== this.format && this.match(format, head, line)) {
         this.format ??= format;

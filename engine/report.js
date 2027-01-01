@@ -164,6 +164,7 @@ function usualRatio(patterns, a, b) {
 function compare(patterns, a, b) {
   const ratio = usualRatio(patterns, a, b);
   const found = [];
+  const identity = identityOf(patterns);
   for (const p of patterns) {
     const [sa, sb] = p.sides;
     const options = [];
@@ -171,7 +172,7 @@ function compare(patterns, a, b) {
     else if (!sb.count) options.push(onlyInGood(p, a, ratio));
     else {
       options.push(countChange(p, a, b, ratio));
-      for (const s of slotsOf(p)) options.push(valueChange(p, s), numberChange(p, s));
+      for (const s of slotsOf(p)) if (!identity(s.slot)) options.push(valueChange(p, s), numberChange(p, s));
     }
     const best = options.filter(Boolean).sort((x, y) => y.score - x.score);
     if (!best.length) continue;
@@ -180,8 +181,24 @@ function compare(patterns, a, b) {
   }
   const gap = gapChange(a, b);
   if (gap) found.push(gap);
-  inOrder(found, a, b);
+  inOrder(found, patterns, a, b);
   return found;
+}
+
+// Process IDs, host names and dates differ between any two runs, in every kind of line. The same swap of one value
+// in several patterns is the run's identity and says nothing.
+function identityOf(patterns) {
+  const swap = (slot) => {
+    const [a, b] = slot.sides;
+    if (!a?.counts || !b?.counts || a.counts.size > 2 || b.counts.size > 2) return null;
+    const [x] = a.counts.keys(), [y] = b.counts.keys();
+    return a.counts.has(y) || b.counts.has(x) ? null : `${x}\n${y}`;
+  };
+  const seen = new Map();
+  for (const p of patterns) {
+    for (const key of new Set(slotsOf(p).map((s) => swap(s.slot)).filter(Boolean))) seen.set(key, (seen.get(key) ?? 0) + 1);
+  }
+  return (slot) => seen.get(swap(slot)) >= 3;
 }
 
 function onlyInBad(p) {
@@ -270,10 +287,10 @@ function valueChange(p, s) {
   let score;
   if (va.n < 4) {
     // Seen only a few times: words and versions that change are worth a look, numbers are judged by numberChange.
-    if (numeric || (va.counts.size > 1 && !shared)) return null;
+    if (numeric || (va.counts.size > 1 && !shared) || s.slot.token.includes('[<num>]')) return null;
     score = 35 + 2 * shared;
   } else {
-    if (bits < 2.5 || (numeric && !isStatus(value) && va.counts.size > 4)) return null;
+    if (bits < 2.5 || (numeric && !isStatus(value) && (va.counts.size > 4 || looksLikeId(va, vb) || s.slot.token.includes('[<num>]')))) return null;
     score = 26 + Math.min(20, 2.2 * bits) + Math.min(6, 2 * Math.log10(n));
   }
   score += valueTrouble(value) + 0.3 * Math.max(0, severity(p));
@@ -286,11 +303,16 @@ function valueChange(p, s) {
   };
 }
 
+// Two large whole numbers of about the same size, each the only one in its run.
+function looksLikeId(a, b) {
+  return a.counts.size <= 2 && b.counts.size <= 2 && a.min >= 100 && b.min >= 100 && Math.abs(a.logMean - b.logMean) < 1.4;
+}
+
 function numberChange(p, s) {
   const [va, vb] = s.slot.sides;
   if (!va?.numeric || !vb?.numeric || ['id', 'ip', 'time'].includes(s.slot.kind)) return null;
   const name = label(p, s);
-  if (NAMING.test(name)) return null;
+  if (NAMING.test(name) || s.slot.token.includes('[<num>]')) return null;
   const unit = unitOf(va) ?? unitOf(vb) ?? '';
   const show = (v) => (unit === 'time' ? duration(v) : unit === 'size' ? size(v) : number(v));
   const title = name ? `${name} ` : '';
@@ -355,8 +377,9 @@ const gapFinding = (gap, score, why) => ({
 
 // A failure usually causes more failures, so the first sign of trouble counts for more than what follows it,
 // and so does an unusual line shortly before the trouble starts.
-function inOrder(found, a, b) {
-  for (const f of found) if (f.line.b) f.entry = lowerBound(b.starts, f.line.b);
+function inOrder(found, patterns, a, b) {
+  const place = a && placeInBad(patterns, a, b);
+  for (const f of found) f.entry = f.line.b ? lowerBound(b.starts, f.line.b) : place(f.line.a);
   const problems = found.filter((f) => f.p && f.entry >= 0 && !['gone', 'fewer'].includes(f.kind) && severity(f.p) >= 10)
     .sort((x, y) => x.entry - y.entry);
   // With a good run to compare with, the first new problem is the one. Without, early problems may be everyday ones,
@@ -366,20 +389,38 @@ function inOrder(found, a, b) {
     first.score += a ? 12 : 6;
     if (a) first.why.push('It is the first new sign of trouble in the bad run');
     const reach = Math.max(40, b.seq.length * 0.02);
+    const quiet = found.filter((f) => f !== first && !problems.includes(f) && f.entry <= first.entry).sort((x, y) => y.entry - x.entry);
     for (const f of found) {
-      if (f === first || f.entry < 0) continue;
+      if (f === first) continue;
       const before = first.entry - f.entry;
       if (before < 0) {
         if (problems.includes(f) && a && f.kind === 'new') f.score -= 3;
       } else if (before <= reach && !problems.includes(f)) {
         // Loud lines are easy to find. A quiet change right before them is what people miss.
-        f.score += 4 + 22 * Math.exp((-4 * before) / reach);
+        // The closest ones count most: while a program starts up, everything is close.
+        f.score += 4 + 22 * Math.exp((-4 * before) / reach - quiet.indexOf(f) / 2.5);
         f.why.push(`It comes shortly before ${a ? 'the first new sign of trouble' : 'the most unusual problem'}`);
       } else if (a && !problems.includes(f)) f.score += 3;
     }
   }
   const missing = found.filter((f) => f.kind === 'gone').sort((x, y) => x.p.sides[A].firstEntry - y.p.sides[A].firstEntry);
   if (missing.length > 1) missing[0].score += 4;
+}
+
+// Where a line that only the good run has would have been in the bad run, judging by the steps around it.
+function placeInBad(patterns, a, b) {
+  const steps = [];
+  for (const p of patterns) {
+    const [x, y] = p.sides;
+    if (x.count === y.count && x.count && x.count <= 3) steps.push([x.firstEntry, y.firstEntry]);
+  }
+  steps.sort((x, y) => x[0] - y[0]);
+  return (line) => {
+    const entry = lowerBound(a.starts, line);
+    let at = null;
+    for (const s of steps) { if (s[0] >= entry) break; at = s; }
+    return at ? Math.min(b.seq.length, at[1] + 1) : Math.round((entry * b.seq.length) / a.seq.length);
+  };
 }
 
 // ---- one log
@@ -420,7 +461,7 @@ function single(patterns, log) {
   if (worst && worst.ms > 4 * usual) {
     found.push(gapFinding(worst, 34 + Math.min(20, 5 * log2(worst.ms / usual)), 'It is by far the longest silence in this log'));
   }
-  inOrder(found, null, log);
+  inOrder(found, patterns, null, log);
   return found;
 }
 

@@ -239,14 +239,50 @@ export class Miner {
     p.into = target;
   }
 
+  // A second run often has another host name, user or version in every line. When the same swap of one word explains
+  // several pairs of patterns, each seen in only one of the runs, they are the same patterns.
+  align() {
+    const only = (side) => this.patterns.filter((p) => !p.into && p.sides[side].count && !p.sides[1 - side].count).slice(0, 3000);
+    const byShape = new Map();
+    for (const p of only(0)) {
+      const key = `${p.level} ${p.tokens.length}`;
+      if (byShape.has(key)) byShape.get(key).push(p); else byShape.set(key, [p]);
+    }
+    const pairs = [], swaps = new Map();
+    for (const p of only(1)) {
+      for (const q of byShape.get(`${p.level} ${p.tokens.length}`) ?? []) {
+        const swap = swapped(q.tokens, p.tokens);
+        if (!swap) continue;
+        pairs.push({ p, q, swap });
+        swaps.set(swap, (swaps.get(swap) ?? 0) + 1);
+      }
+    }
+    for (const { p, q, swap } of pairs) {
+      if (swaps.get(swap) >= 3 && !p.into && !q.into) this.absorb(q, p);
+    }
+  }
+
   finish() {
     for (const crowd of this.crowds.keys()) {
       const [level, length] = crowd.split(' ');
       this.tidy(level, +length);
     }
+    this.align();
     // id -> id of the pattern it ended up in
     return Uint32Array.from(this.patterns, (p) => { while (p.into) p = p.into; return p.id; });
   }
+}
+
+// The one word that differs between two patterns, as 'old\nnew'; null when there is no such word.
+function swapped(a, b) {
+  let swap = null;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] === b[i] || fits(a[i], b[i]) || fits(b[i], a[i])) continue;
+    const next = `${a[i]}\n${b[i]}`;
+    if ((swap && swap !== next) || isOutcome(a[i]) || isOutcome(b[i])) return null;
+    swap = next;
+  }
+  return swap;
 }
 
 // How much of the fixed text agrees, 0 to 1. A different outcome word means 0.
