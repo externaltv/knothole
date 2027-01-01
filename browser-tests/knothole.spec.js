@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { gzipSync } from 'node:zlib';
 import AxeBuilder from '@axe-core/playwright';
 
 function makeBufferFile(name, text, mimeType = 'text/plain') {
@@ -320,6 +321,66 @@ test.describe('Knothole browser suite', () => {
     await page.locator('#jump-to-patterns').click();
     await expect(page.locator('#panel-patterns')).toBeVisible();
     await expect(page.locator('#patterns-rows')).toContainText('heartbeat ok');
+  });
+
+  test('cancelling a second load goes back to the last finished report', async ({ page }) => {
+    await page.goto('./');
+    await waitForReportReady(page);
+    const before = await page.locator('#summary-text').textContent();
+    const text = Array.from({ length: 300_000 }, (_, i) => `INFO request ${i} took ${i % 90} ms`).join('\n');
+    await page.locator('#file-input-b').setInputFiles(makeBufferFile('first-try.log', text));
+    await page.locator('[data-example="big"]').click();
+    await page.locator('#cancel-load').click();
+    await expect(page.locator('#progress-panel')).toBeHidden();
+    await expect(page.locator('#report-root')).not.toHaveClass(/is-dimmed/);
+    await expect(page.locator('#summary-text')).toHaveText(before);
+    await expect(page.locator('#example-banner-text')).toContainText('Good and bad run');
+    await expect(page.locator('#slot-b')).not.toContainText('first-try.log');
+  });
+
+  test('the drop overlay goes away when a file lands on a slot', async ({ page }) => {
+    await page.goto('./');
+    await waitForReportReady(page);
+    const data = await page.evaluateHandle(() => {
+      const d = new DataTransfer();
+      d.items.add(new File(['INFO one\nINFO two\n'], 'dropped.log', { type: 'text/plain' }));
+      return d;
+    });
+    await page.dispatchEvent('body', 'dragenter', { dataTransfer: data });
+    await expect(page.locator('#drop-overlay')).toBeVisible();
+    await page.dispatchEvent('#slot-b', 'drop', { dataTransfer: data });
+    await expect(page.locator('#drop-overlay')).toBeHidden();
+    await expect(page.locator('#slot-b')).toContainText('dropped.log');
+  });
+
+  test('a gzipped log opens like a plain one', async ({ page }) => {
+    await page.goto('./');
+    await waitForReportReady(page);
+    const text = Array.from({ length: 500 }, (_, i) => `INFO job ${i} finished`).join('\n') + '\nERROR disk full on volume 7\n';
+    await page.locator('#file-input-b').setInputFiles({ name: 'run.log.gz', mimeType: 'application/gzip', buffer: gzipSync(text) });
+    await expect(page.locator('#slot-b')).toContainText('run.log.gz');
+    await waitForReportReady(page);
+    await expect(page.locator('#findings-list')).toContainText('disk full');
+  });
+
+  test('the wheel moves the log and lets the page scroll on at the end', async ({ page }) => {
+    await page.goto('./');
+    await waitForReportReady(page);
+    await page.locator('#log-viewport').scrollIntoViewIfNeeded();
+    await page.locator('#goto-line-input').fill('60000');
+    await page.locator('#goto-line-input').press('Enter');
+    const first = () => page.locator('#log-lines-container .log-row').first().getAttribute('data-line');
+    const top = await first();
+    await page.locator('#log-viewport').hover();
+    await page.mouse.wheel(0, -400);
+    await expect.poll(first).not.toBe(top);
+    await page.mouse.wheel(0, 20_000);
+    await expect.poll(async () => Number(await first())).toBeGreaterThan(59_900);
+    const y = await page.evaluate(() => scrollY);
+    await page.mouse.wheel(0, -100_000_000);
+    await expect.poll(async () => Number(await first())).toBe(1);
+    await page.mouse.wheel(0, -200);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(y);
   });
 
   test('360 px viewport has no horizontal overflow', async ({ page }) => {

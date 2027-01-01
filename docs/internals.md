@@ -1,4 +1,4 @@
-# Knothole: the contract between engine and interface
+# How the engine and the page talk to each other
 
 Plain ES modules, no dependencies, no build step. Everything runs in the browser from static files
 under `https://externaltv.github.io/knothole/` (so use relative URLs only).
@@ -7,11 +7,11 @@ Two slots hold logs. Side **`b`** is the log being investigated (one log on its 
 Side **`a`** is the optional *good* log it is compared with.
 
 ```
-engine/   the analysis, pure JS, runs in a worker and in Node   (owner: lead)
-samples/  makes the built-in example logs                       (owner: lead)
-cli/      command line tool                                     (owner: lead)
-index.html, style.css, ui/   the page                           (owner: interface)
-browser-tests/   Playwright                                     (owner: interface)
+engine/   the analysis, pure JS, runs in a worker and in Node
+samples/  makes the built-in example logs
+cli/      command line tool
+index.html, style.css, ui/   the page
+browser-tests/   Playwright
 ```
 
 ## What the page imports
@@ -29,11 +29,12 @@ await k.load({ b: blob, a: blobOrUndefined, names: { b: 'bad.log', a: 'good.log'
 k.cancel();                            // stop the current load; the previous report stays usable
 await k.loadExample('pair' | 'single' | 'big', p => {});  // built-in examples, generated in the worker
                                        // 'pair': good + bad run, ~60,000 lines each; 'single': the bad run alone
-                                       // 'big': one generated log of ~200 MB
+                                       // 'big': one generated log of 184 MB
 await k.grid(side, columns);           // Grid for the overview map
 await k.lines(side, first, count);     // [{ n, text }], n is the 1-based line number. text has ANSI removed,
                                        // and is cut at 20,000 characters (then `cut: true`)
-await k.hits(side, patternId, fromLine, limit);  // ascending line numbers (entry starts) >= fromLine
+await k.occurrence(side, patternId, line);       // { line, nth, previous, next }: where the pattern occurs at this
+                                       // line or next after it, the how-manieth that is, and its neighbours (0: none)
 await k.brief({ findings: [ids] | undefined, context: 3, mask: false, maxChars: 12000 });
                                        // string: a Markdown brief to paste into an assistant or a ticket
                                        // mask: true hides IDs, addresses, e-mails, home folders and passwords,

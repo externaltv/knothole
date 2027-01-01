@@ -6,6 +6,12 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; font-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Knothole - Find the line that matters in any log</title>
   <meta name="description" content="Drop a large log to surface rare and suspicious lines, or compare a good run with a bad run. Everything runs locally in your browser.">
+  <meta property="og:title" content="Knothole: find the line that matters in a huge log">
+  <meta property="og:description" content="Compare a good run with a bad one, or surface what is rare in a single log. Runs entirely in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://externaltv.github.io/knothole/">
+  <meta property="og:image" content="https://externaltv.github.io/knothole/docs/social.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -95,8 +101,8 @@
           <div class="slot-body">
             <input type="file" id="file-input-a" class="sr-only">
             <button type="button" class="slot-pick" id="pick-a">
-              <span class="slot-file-name" id="slot-name-a">Choose or drop a baseline log</span>
-              <span class="slot-file-meta" id="slot-meta-a">Optional working run</span>
+              <span class="slot-file-name" id="slot-name-a">Choose or drop a log of a run that worked</span>
+              <span class="slot-file-meta" id="slot-meta-a">To see what changed</span>
             </button>
           </div>
         </div>
@@ -107,7 +113,7 @@
           <span class="examples-label">Try an example:</span>
           <button type="button" class="btn btn-chip" data-example="pair">Good and bad run</button>
           <button type="button" class="btn btn-chip" data-example="single">One log</button>
-          <button type="button" class="btn btn-chip" data-example="big">A 200 MB log</button>
+          <button type="button" class="btn btn-chip" data-example="big">A 184 MB log</button>
         </div>
         <p class="paste-hint">Drop files anywhere on the page or paste log text directly.</p>
       </div>
@@ -333,7 +339,7 @@
 
         <label class="check-label">
           <input type="checkbox" id="brief-mask">
-          <span>Hide IDs and addresses</span>
+          <span>Hide IDs, addresses, e-mails and passwords</span>
         </label>
       </div>
 

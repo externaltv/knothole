@@ -7,12 +7,12 @@ export function fmtInt(n) {
 
 export function fmtBytes(bytes) {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
-  if (bytes < 1024) return `${Math.round(bytes)} B`;
+  if (bytes < 1000) return `${Math.round(bytes)} B`;
   const units = ['KB', 'MB', 'GB', 'TB'];
-  let val = bytes / 1024;
+  let val = bytes / 1000;
   let i = 0;
-  while (val >= 1024 && i < units.length - 1) {
-    val /= 1024;
+  while (val >= 1000 && i < units.length - 1) {
+    val /= 1000;
     i += 1;
   }
   const digits = val >= 100 ? 0 : val >= 10 ? 1 : 2;

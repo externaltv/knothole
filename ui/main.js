@@ -17,7 +17,7 @@ const THEME_KEY = 'knothole-theme';
 const EXAMPLE_TITLES = {
   pair: 'Good and bad run',
   single: 'One log',
-  big: 'A 200 MB log',
+  big: 'A 184 MB log',
 };
 
 const app = {
@@ -32,6 +32,7 @@ const app = {
 
   // Last successfully completed state so cancel/error restores it cleanly
   committed: null,
+  settled: null,
 
   // Current selection
   selectedFindingId: null,
@@ -206,8 +207,8 @@ function updateSlotCards() {
     }
   };
 
-  renderSlot('b', el.slotB, el.nameB, el.metaB, el.clearB, 'Choose or drop a log file', 'Any text or .gz file');
-  renderSlot('a', el.slotA, el.nameA, el.metaA, el.clearA, 'Choose or drop a baseline log', 'Optional working run');
+  renderSlot('b', el.slotB, el.nameB, el.metaB, el.clearB, 'Choose or drop a log file', 'Any text, .gz or .zip file');
+  renderSlot('a', el.slotA, el.nameA, el.metaA, el.clearA, 'Choose or drop a log of a run that worked', 'To see what changed');
 
   const canSwap = !!(app.files.a || app.files.b);
   el.swapBtn.disabled = !canSwap;
@@ -384,10 +385,8 @@ async function runLoad(runner, nextMeta) {
   const startedAt = performance.now();
   let lastProgressAnnounce = 0;
 
-  // Snapshot previous UI metadata so cancel or failure restores it completely
-  const prevFiles = { ...app.files };
-  const prevNames = { ...app.names };
-  const prevExample = app.exampleKind;
+  // What to go back to is what the report on screen was made from, not a load that never finished.
+  if (!app.isLoading) app.settled = { files: app.files, names: app.names, exampleKind: app.exampleKind };
 
   app.files = { ...nextMeta.files };
   app.names = { ...nextMeta.names };
@@ -404,7 +403,7 @@ async function runLoad(runner, nextMeta) {
   const onProgress = (p) => {
     if (seq !== app.loadSeq) return;
     const elapsedSec = Math.max(0.05, (performance.now() - startedAt) / 1000);
-    const mbps = p.bytes > 0 ? p.bytes / (1024 * 1024) / elapsedSec : 0;
+    const mbps = p.bytes > 0 ? p.bytes / 1e6 / elapsedSec : 0;
     const pct = p.totalBytes > 0
       ? Math.max(2, Math.min(99, Math.round((p.bytes / p.totalBytes) * 100)))
       : (p.phase === 'ranking' ? 92 : 40);
@@ -460,9 +459,7 @@ async function runLoad(runner, nextMeta) {
     setLoadingUI(false);
 
     // Restore prior committed slots & report
-    app.files = prevFiles;
-    app.names = prevNames;
-    app.exampleKind = prevExample;
+    Object.assign(app, app.settled);
     updateSlotCards();
     updateExampleBanner();
 
@@ -693,9 +690,12 @@ function bindSlotControls() {
     dragDepth = Math.max(0, dragDepth - 1);
     if (dragDepth === 0) el.dropOverlay.hidden = true;
   });
-  window.addEventListener('drop', (ev) => {
+  // In the capture phase, because a slot handles its own drops and stops them there.
+  window.addEventListener('drop', () => {
     dragDepth = 0;
     el.dropOverlay.hidden = true;
+  }, true);
+  window.addEventListener('drop', (ev) => {
     const dropped = Array.from(ev.dataTransfer?.files || []);
     if (dropped.length === 0) return;
     ev.preventDefault();
@@ -767,7 +767,7 @@ function boot() {
       switchMainTab('patterns');
       el.tabPatterns.focus();
     },
-    fetchHits: (side, patternId, fromLine, limit) => app.engine.hits(side, patternId, fromLine, limit),
+    fetchOccurrence: (side, patternId, line) => app.engine.occurrence(side, patternId, line),
   });
 
   app.patternsView = new PatternsView({

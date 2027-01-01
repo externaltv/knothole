@@ -93,11 +93,13 @@ test('the map adds up to the number of entries, and both sides have the same row
   assert.equal(few.counts.reduce((x, y) => x + y), 2);
 });
 
-test('hits lists where a pattern occurs', async () => {
+test('a pattern can be followed from one occurrence to the next', async () => {
   const { detective, find } = await analyse(lines(100, (i) => (i % 10 ? `a ${i}` : 'beep beep')));
   const { id } = find('beep');
-  assert.deepEqual(detective.hits('b', id, 1, 3), [1, 11, 21]);
-  assert.deepEqual(detective.hits('b', id, 12, 1), [21]);
+  assert.deepEqual(detective.occurrence('b', id, 1), { line: 1, nth: 1, previous: 0, next: 11 });
+  assert.deepEqual(detective.occurrence('b', id, 12), { line: 21, nth: 3, previous: 11, next: 31 });
+  assert.deepEqual(detective.occurrence('b', id, 91), { line: 91, nth: 10, previous: 81, next: 0 });
+  assert.deepEqual(detective.occurrence('b', id, 99), { line: 91, nth: 10, previous: 81, next: 0 });
 });
 
 test('the brief fits, points at real lines and can hide details', async () => {

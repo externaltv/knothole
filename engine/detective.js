@@ -5,7 +5,6 @@ import { Entry, structured } from './entries.js';
 import { Miner } from './miner.js';
 import { maskWord } from './mask.js';
 import { levelOfField } from './words.js';
-import { lowerBound } from './search.js';
 import { buildReport } from './report.js';
 
 const LONGEST = 4000;      // characters of a line that are looked at
@@ -153,13 +152,18 @@ export class Detective {
     });
   }
 
-  hits(side, pattern, fromLine = 1, limit = 1) {
+  // The occurrence of a pattern at this line, or else the next one, or else the last.
+  occurrence(side, pattern, line = 1) {
     const { seq, starts } = this.log(side);
-    const out = [];
-    for (let i = lowerBound(starts, fromLine); i < seq.length && out.length < limit; i++) {
-      if (seq[i] === pattern) out.push(starts[i]);
+    let nth = 0, previous = 0, found = 0;
+    for (let i = 0; i < seq.length; i++) {
+      if (seq[i] !== pattern) continue;
+      if (found && starts[i] > found && found >= line) return { line: found, nth, previous, next: starts[i] };
+      previous = found;
+      found = starts[i];
+      nth++;
     }
-    return out;
+    return { line: found, nth, previous, next: 0 };
   }
 
   grid(side, columns) {

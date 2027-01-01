@@ -72,6 +72,6 @@ export class Knothole {
 
   grid(side, columns) { return this.ask('grid', { side, columns }); }
   lines(side, first, count) { return this.ask('lines', { side, first, count }); }
-  hits(side, pattern, from = 1, limit = 1) { return this.ask('hits', { side, pattern, from, limit }); }
+  occurrence(side, pattern, line = 1) { return this.ask('occurrence', { side, pattern, line }); }
   brief(options = {}) { return this.ask('brief', { options }); }
 }

@@ -21,7 +21,7 @@ const actions = {
   },
   grid: ({ side, columns }) => detective.grid(side, columns),
   lines: ({ side, first, count }) => detective.lines(side, first, count),
-  hits: ({ side, pattern, from, limit }) => detective.hits(side, pattern, from, limit),
+  occurrence: ({ side, pattern, line }) => detective.occurrence(side, pattern, line),
   brief: ({ options }) => makeBrief(detective, options),
 };
 

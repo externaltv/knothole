@@ -2021,3 +2021,22 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+.seg-btn[aria-disabled="true"],
+.btn[aria-disabled="true"] {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* The words in which two otherwise equal messages differ */
+.div-card-code mark {
+  color: inherit;
+  background: none;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.div-good .div-card-code mark { text-decoration-color: var(--good-mark); }
+.div-bad .div-card-code mark { text-decoration-color: var(--resin-mark); }

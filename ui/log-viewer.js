@@ -36,7 +36,8 @@ export class LogViewer {
 
     this.cache = new Map();
     this.pendingPages = new Set();
-    this.syncingScroll = false;
+    this.placedAt = -1;     // where we put the scrollbar ourselves
+    this.wheelRest = 0;
     this.renderRaf = 0;
 
     this.bindEvents();
@@ -71,7 +72,9 @@ export class LogViewer {
     });
 
     this.scrollbar.addEventListener('scroll', () => {
-      if (this.syncingScroll) return;
+      // In a huge file one pixel stands for several lines, so our own moves must not be read back.
+      if (Math.abs(this.scrollbar.scrollTop - this.placedAt) < 2) return;
+      this.placedAt = -1;
       const total = this.totalLines();
       if (total <= 1) return;
       const maxTop = this.maxTopLine();
@@ -86,14 +89,16 @@ export class LogViewer {
 
     this.viewport.addEventListener('wheel', (ev) => {
       if (Math.abs(ev.deltaY) < Math.abs(ev.deltaX)) return;
-      const total = this.totalLines();
-      if (total <= this.visibleRows()) return;
-      ev.preventDefault();
-      const deltaLines = ev.deltaMode === 1
-        ? Math.round(ev.deltaY)
-        : Math.round(ev.deltaY / 24);
-      const step = deltaLines === 0 ? (ev.deltaY > 0 ? 1 : -1) : deltaLines;
-      this.setTopLine(this.topLine + step);
+      const unit = ev.deltaMode === 1 ? 1 : ev.deltaMode === 2 ? 1 / this.visibleRows() : ROW_HEIGHT;
+      if (this.scrollByPixels((ev.deltaY / unit) * ROW_HEIGHT)) ev.preventDefault();
+    }, { passive: false });
+
+    let touchY = null;
+    this.viewport.addEventListener('touchstart', (ev) => { touchY = ev.touches[0].clientY; }, { passive: true });
+    this.viewport.addEventListener('touchmove', (ev) => {
+      const y = ev.touches[0].clientY;
+      if (this.scrollByPixels(touchY - y) && ev.cancelable) ev.preventDefault();
+      touchY = y;
     }, { passive: false });
 
     this.viewport.addEventListener('keydown', (ev) => {
@@ -193,9 +198,23 @@ export class LogViewer {
     const maxTop = this.maxTopLine();
     const maxScroll = Math.max(0, this.scrollbarSpacer.offsetHeight - this.scrollbar.clientHeight);
     const frac = maxTop <= 1 ? 0 : (this.topLine - 1) / (maxTop - 1);
-    this.syncingScroll = true;
-    this.scrollbar.scrollTop = Math.round(frac * maxScroll);
-    this.syncingScroll = false;
+    this.placedAt = Math.round(frac * maxScroll);
+    this.scrollbar.scrollTop = this.placedAt;
+  }
+
+  // Collects small movements into whole lines. Returns false at either end, so that the page scrolls on from there.
+  scrollByPixels(pixels) {
+    if (this.wrapped && this.viewport.scrollHeight > this.viewport.clientHeight) {
+      const before = this.viewport.scrollTop;
+      this.viewport.scrollTop += pixels;
+      if (this.viewport.scrollTop !== before) return true;
+    }
+    if (pixels < 0 ? this.topLine <= 1 : this.topLine >= this.maxTopLine()) return false;
+    this.wheelRest += pixels / ROW_HEIGHT;
+    const whole = Math.trunc(this.wheelRest);
+    this.wheelRest -= whole;
+    if (whole) this.setTopLine(this.topLine + whole);
+    return true;
   }
 
   setTopLine(line) {

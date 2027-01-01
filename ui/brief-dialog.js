@@ -81,6 +81,7 @@ export class BriefDialog {
       : undefined;
     const mask = this.maskCheck.checked;
 
+    this.ready = false;
     this.preview.value = 'Building brief...';
     this.charCount.textContent = '...';
 
@@ -94,6 +95,7 @@ export class BriefDialog {
       if (seq !== this.reqSeq) return;
       const safeText = typeof text === 'string' ? text : '';
       this.preview.value = safeText;
+      this.ready = true;
       this.charCount.textContent = `${fmtInt(safeText.length)} characters`;
     } catch (err) {
       if (seq !== this.reqSeq) return;
@@ -103,8 +105,8 @@ export class BriefDialog {
   }
 
   async copyText() {
+    if (!this.ready) return;
     const text = this.preview.value;
-    if (!text) return;
 
     let copied = false;
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -141,6 +143,7 @@ export class BriefDialog {
   }
 
   downloadMd() {
+    if (!this.ready) return;
     const text = this.preview.value;
     const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
     const url = URL.createObjectURL(blob);

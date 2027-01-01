@@ -8,6 +8,19 @@ import {
   slotLabel,
 } from './format.js';
 
+// When the two lines are the same message, the words that differ are marked. Dates and times always differ.
+function appendWithDifferences(container, text, other) {
+  const words = text.split(/(\s+)/), others = other.split(/(\s+)/);
+  const differs = words.map((w, i) => w !== others[i] && !/^\W*\d+[-:/.]\d+[-:/.]\d/.test(w));
+  const same = words.length === others.length && differs.filter(Boolean).length <= words.length / 4;
+  words.forEach((word, i) => {
+    if (!same || !differs[i]) return container.append(word);
+    const mark = document.createElement('mark');
+    mark.textContent = word;
+    container.append(mark);
+  });
+}
+
 export class FindingsView {
   constructor(deps) {
     this.listEl = document.getElementById('findings-list');
@@ -27,22 +40,14 @@ export class FindingsView {
     this.onJumpLine = deps.onJumpLine;
     this.onOpenBriefForFinding = deps.onOpenBriefForFinding;
     this.onSwitchToPatterns = deps.onSwitchToPatterns;
-    this.fetchHits = deps.fetchHits;
+    this.fetchOccurrence = deps.fetchOccurrence;
 
     this.report = null;
     this.patternById = new Map();
     this.selectedFindingId = null;
     this.selectedPatternId = null;
 
-    // Occurrence navigation state
-    this.occState = {
-      side: 'b',
-      patternId: null,
-      lines: [],
-      index: 0,
-      hasMore: false,
-      loading: false,
-    };
+    this.occurrence = null;
     this.occReqSeq = 0;
 
     this.jumpPatternsBtn.addEventListener('click', () => this.onSwitchToPatterns());
@@ -76,7 +81,7 @@ export class FindingsView {
     this.divergenceStrip.hidden = false;
     this.divergenceGrid.textContent = '';
 
-    const makeCard = (title, roleClass, text, links) => {
+    const makeCard = (title, roleClass, text, links, other = '') => {
       const card = document.createElement('div');
       card.className = `div-card ${roleClass}`;
 
@@ -104,7 +109,7 @@ export class FindingsView {
       const msg = document.createElement('code');
       msg.className = 'div-card-code';
       const displayText = text || '(end of log)';
-      msg.textContent = displayText;
+      appendWithDifferences(msg, displayText, other);
       msg.title = displayText;
       card.appendChild(msg);
       return card;
@@ -119,13 +124,13 @@ export class FindingsView {
 
     if (div.a) {
       this.divergenceGrid.appendChild(
-        makeCard('Good run next', 'div-good', div.a.text, [{ side: 'a', line: div.a.line, label: `Line ${fmtInt(div.a.line)}` }])
+        makeCard('Good run next', 'div-good', div.a.text, [{ side: 'a', line: div.a.line, label: `Line ${fmtInt(div.a.line)}` }], div.b?.text)
       );
     }
 
     if (div.b) {
       this.divergenceGrid.appendChild(
-        makeCard('Bad run next', 'div-bad', div.b.text, [{ side: 'b', line: div.b.line, label: `Line ${fmtInt(div.b.line)}` }])
+        makeCard('Bad run next', 'div-bad', div.b.text, [{ side: 'b', line: div.b.line, label: `Line ${fmtInt(div.b.line)}` }], div.a?.text)
       );
     }
   }
@@ -409,7 +414,7 @@ export class FindingsView {
         sb.textContent = s === 'b' ? `Bad (${fmtInt(pattern.count.b)})` : `Good (${fmtInt(pattern.count.a)})`;
         sb.setAttribute('aria-pressed', s === side ? 'true' : 'false');
         sb.addEventListener('click', () => {
-          this.initOccurrences(pattern, s, null, bar);
+          this.showOccurrence(pattern, s, pattern.first[s], bar, true);
         });
         switcher.appendChild(sb);
       }
@@ -444,171 +449,36 @@ export class FindingsView {
     bar.appendChild(controls);
     this.detailBody.appendChild(bar);
 
-    prevBtn.addEventListener('click', () => this.stepOccurrence(-1, pattern, bar));
-    nextBtn.addEventListener('click', () => this.stepOccurrence(1, pattern, bar));
+    prevBtn.addEventListener('click', () => this.stepOccurrence('previous', pattern, bar));
+    nextBtn.addEventListener('click', () => this.stepOccurrence('next', pattern, bar));
 
     const startLine = opts.jumpLine || (finding ? finding.line[side] : 0) || pattern.first[side] || 1;
-    this.initOccurrences(pattern, side, startLine, bar);
+    this.occurrence = null;
+    this.showOccurrence(pattern, side, startLine, bar, false);
   }
 
-  async initOccurrences(pattern, side, targetLine, barEl) {
+  // Shows the occurrence at (or next after) a line, and remembers its neighbours for the two buttons.
+  async showOccurrence(pattern, side, line, bar, jump) {
     const seq = ++this.occReqSeq;
-    this.occState = {
-      side,
-      patternId: pattern.id,
-      lines: [],
-      index: 0,
-      hasMore: false,
-      loading: true,
-    };
-
-    // Update side switcher pressed state if present
-    const segBtns = barEl.querySelectorAll('.seg-btn');
-    segBtns.forEach((b, i) => {
-      const btnSide = i === 0 ? 'b' : 'a';
-      b.setAttribute('aria-pressed', btnSide === side ? 'true' : 'false');
-    });
-
-    this.updateOccurrenceUI(barEl, pattern);
-
+    bar.querySelectorAll('.seg-btn').forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0 ? 'b' : 'a') === side)));
+    let found;
     try {
-      const firstBatch = await this.fetchHits(side, pattern.id, 1, 100);
-      if (seq !== this.occReqSeq) return;
-      let lines = Array.isArray(firstBatch) ? firstBatch.slice() : [];
-      let index = 0;
-
-      if (targetLine && lines.length > 0) {
-        const exact = lines.indexOf(targetLine);
-        if (exact >= 0) {
-          index = exact;
-        } else if (targetLine > lines[lines.length - 1]) {
-          const fromBatch = await this.fetchHits(side, pattern.id, targetLine, 50);
-          if (seq !== this.occReqSeq) return;
-          if (Array.isArray(fromBatch) && fromBatch.length > 0) {
-            lines = fromBatch;
-            index = 0;
-          }
-        } else {
-          // Closest entry >= targetLine
-          const nextIdx = lines.findIndex((ln) => ln >= targetLine);
-          if (nextIdx >= 0) index = nextIdx;
-        }
-      }
-
-      const totalCount = pattern.count[side] || lines.length;
-      this.occState = {
-        side,
-        patternId: pattern.id,
-        lines,
-        index,
-        hasMore: lines.length > 0 && lines[lines.length - 1] < pattern.last[side],
-        loading: false,
-        totalCount,
-      };
-      this.updateOccurrenceUI(barEl, pattern);
+      found = await this.fetchOccurrence(side, pattern.id, line);
     } catch {
-      if (seq !== this.occReqSeq) return;
-      this.occState.loading = false;
-      this.updateOccurrenceUI(barEl, pattern);
+      return; // the report was replaced in the meantime
     }
+    if (seq !== this.occReqSeq) return;
+    this.occurrence = { side, ...found };
+    bar.querySelector('[data-role="occ-pos"]').textContent = `Line ${fmtInt(found.line)} (${fmtInt(found.nth)} of ${fmtInt(pattern.count[side])})`;
+    // aria-disabled keeps the keyboard focus on a button that has just reached the end.
+    bar.querySelector('[data-role="occ-prev"]').setAttribute('aria-disabled', String(!found.previous));
+    bar.querySelector('[data-role="occ-next"]').setAttribute('aria-disabled', String(!found.next));
+    if (jump) this.onJumpLine(side, found.line);
   }
 
-  async stepOccurrence(delta, pattern, barEl) {
-    const st = this.occState;
-    if (st.loading || st.lines.length === 0) return;
-
-    const nextIdx = st.index + delta;
-    if (nextIdx >= 0 && nextIdx < st.lines.length) {
-      st.index = nextIdx;
-      this.updateOccurrenceUI(barEl, pattern);
-      this.onJumpLine(st.side, st.lines[st.index]);
-      return;
-    }
-
-    if (delta > 0 && st.hasMore) {
-      const seq = ++this.occReqSeq;
-      const lastLine = st.lines[st.lines.length - 1];
-      st.loading = true;
-      this.updateOccurrenceUI(barEl, pattern);
-      try {
-        const more = await this.fetchHits(st.side, pattern.id, lastLine + 1, 100);
-        if (seq !== this.occReqSeq) return;
-        st.loading = false;
-        if (Array.isArray(more) && more.length > 0) {
-          const prevLen = st.lines.length;
-          st.lines.push(...more);
-          st.index = prevLen;
-          st.hasMore = st.lines[st.lines.length - 1] < pattern.last[st.side];
-          this.updateOccurrenceUI(barEl, pattern);
-          this.onJumpLine(st.side, st.lines[st.index]);
-        } else {
-          st.hasMore = false;
-          this.updateOccurrenceUI(barEl, pattern);
-        }
-      } catch {
-        if (seq !== this.occReqSeq) return;
-        st.loading = false;
-        this.updateOccurrenceUI(barEl, pattern);
-      }
-      return;
-    }
-
-    if (delta < 0 && st.lines[0] > pattern.first[st.side]) {
-      // Reload from start and step to the line before current
-      const currentLine = st.lines[0];
-      const seq = ++this.occReqSeq;
-      st.loading = true;
-      this.updateOccurrenceUI(barEl, pattern);
-      try {
-        const fromStart = await this.fetchHits(st.side, pattern.id, 1, 100);
-        if (seq !== this.occReqSeq) return;
-        st.loading = false;
-        if (Array.isArray(fromStart) && fromStart.length > 0) {
-          st.lines = fromStart;
-          const idx = Math.max(0, fromStart.findIndex((ln) => ln >= currentLine) - 1);
-          st.index = idx >= 0 ? idx : fromStart.length - 1;
-          st.hasMore = st.lines[st.lines.length - 1] < pattern.last[st.side];
-          this.updateOccurrenceUI(barEl, pattern);
-          this.onJumpLine(st.side, st.lines[st.index]);
-        }
-      } catch {
-        if (seq !== this.occReqSeq) return;
-        st.loading = false;
-        this.updateOccurrenceUI(barEl, pattern);
-      }
-    }
-  }
-
-  updateOccurrenceUI(barEl, pattern) {
-    const prevBtn = barEl.querySelector('[data-role="occ-prev"]');
-    const nextBtn = barEl.querySelector('[data-role="occ-next"]');
-    const posEl = barEl.querySelector('[data-role="occ-pos"]');
-    if (!prevBtn || !nextBtn || !posEl) return;
-
-    const st = this.occState;
-    if (st.loading) {
-      posEl.textContent = 'Finding...';
-      prevBtn.disabled = true;
-      nextBtn.disabled = true;
-      return;
-    }
-
-    if (st.lines.length === 0) {
-      const ln = pattern.first[st.side];
-      posEl.textContent = ln ? `Line ${fmtInt(ln)}` : 'None';
-      prevBtn.disabled = true;
-      nextBtn.disabled = true;
-      return;
-    }
-
-    const line = st.lines[st.index];
-    const total = pattern.count[st.side] || st.lines.length;
-    const canPrev = st.index > 0 || st.lines[0] > pattern.first[st.side];
-    const canNext = st.index < st.lines.length - 1 || st.hasMore;
-
-    prevBtn.disabled = !canPrev;
-    nextBtn.disabled = !canNext;
-    posEl.textContent = `Line ${fmtInt(line)} (${fmtInt(total)} total)`;
+  stepOccurrence(direction, pattern, bar) {
+    const line = this.occurrence?.[direction];
+    if (line) this.showOccurrence(pattern, this.occurrence.side, line, bar, true);
   }
 
   renderSlotsSection(pattern, isCompare) {
