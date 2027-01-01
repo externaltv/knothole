@@ -1,0 +1,23 @@
+{
+  "name": "knothole",
+  "version": "1.0.0",
+  "description": "Find the line that matters in a huge log, or what changed between a good run and a bad one.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\" \"cli/*.test.js\"",
+    "bench": "node bench/run.js"
+  },
+  "bin": {
+    "knothole": "cli/knothole.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/externaltv/knothole.git"
+  },
+  "homepage": "https://externaltv.github.io/knothole/"
+}

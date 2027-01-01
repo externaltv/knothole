@@ -39,7 +39,8 @@ await k.brief({ findings: [ids] | undefined, context: 3, mask: false, maxChars: 
                                        // mask: true replaces numbers, IDs, addresses with placeholders
 ```
 
-Progress: `{ side: 'a'|'b', phase: 'reading'|'ranking', bytes, totalBytes, lines, patterns }`, about 10 times a second.
+Progress: `{ side: 'a'|'b', phase: 'making'|'reading'|'ranking', bytes, totalBytes, lines, patterns }`, about 10 times a second.
+'making' only happens in `loadExample`, while the example log is being generated.
 
 ## Report
 
@@ -58,6 +59,7 @@ Source = {
   patterns,                   // number of patterns seen on this side
   start, end,                 // epoch ms of first/last timestamp, or null when there are none
   clock: 'date' | 'time' | null,   // 'time': the log has only a time of day, so don't show a date
+  note,                       // '' or a short sentence to show next to the file (e.g. a damaged archive)
   encoding,                   // 'utf-8', 'utf-16le', ...
   levels: { fatal, error, warn, info, debug, none },  // entry counts
 }
@@ -83,6 +85,7 @@ Finding = {
       | 'value'               // same message, a value never seen in a (compare) or very unusual (single)
       | 'shift'               // same message, a number moved a lot (e.g. 12 ms to 30,000 ms)
       | 'rare'                // single: rarely seen and appears out of the blue
+      | 'trouble'             // single: reports a problem, but is not rare (an error repeated 4,000 times)
       | 'burst'               // single: packed into one short part of the file
       | 'gap',                // nothing was logged for unusually long
   pattern,                    // Pattern id, or null for a gap
@@ -98,7 +101,7 @@ Divergence = {                // where the two runs first part ways
   a: { line, text } | null,   // what the good run did next
   b: { line, text } | null,   // what the bad run did next
 }
-Grid = {
+Grid = {                      // in compare mode both sides return the same `rows`, so the two maps line up
   columns,                    // number of columns, each an equal slice of the file's entries
   rows: [patternId, ...],     // at most 160, in order of first appearance; the rest are merged into the last row, id -1
   counts: Uint32Array,        // rows × columns, row-major: entries of that pattern in that slice
@@ -107,5 +110,7 @@ Grid = {
   columnTime: Float64Array,   // epoch ms at which each column starts, or NaN
 }
 ```
+
+All times are the wall-clock time as written in the log, encoded as if it were UTC.
 
 Everything in a report is plain data from an untrusted file: always insert it with `textContent`, never as HTML.
